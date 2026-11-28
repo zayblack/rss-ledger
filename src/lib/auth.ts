@@ -122,14 +122,14 @@ export async function requireSession(): Promise<SessionContext> {
 
 export async function requireOwner(): Promise<SessionContext> {
   const session = await requireSession();
-  if (session.membership.role !== "owner") redirect("/");
+  if (session.membership.role !== "owner") redirect("/dashboard");
   return session;
 }
 
 export async function requireManager(): Promise<SessionContext> {
   const session = await requireSession();
   if (session.membership.role !== "owner" && session.membership.role !== "manager") {
-    redirect("/");
+    redirect("/dashboard");
   }
   return session;
 }

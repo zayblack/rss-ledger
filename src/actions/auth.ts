@@ -68,7 +68,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   });
 
   await createSession(user.id);
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function logoutAction(): Promise<void> {
@@ -144,5 +144,5 @@ export async function acceptInviteAction(_prev: AuthState, formData: FormData): 
   });
 
   await createSession(userId);
-  redirect("/");
+  redirect("/dashboard");
 }

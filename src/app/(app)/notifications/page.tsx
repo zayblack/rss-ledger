@@ -43,7 +43,7 @@ export default async function NotificationsPage() {
                 </Button>
               </form>
             ) : null}
-            <Link href="/" className={buttonClass("ghost", "md")}>
+            <Link href="/dashboard" className={buttonClass("ghost", "md")}>
               <ArrowLeft className="size-4" />
               Dashboard
             </Link>

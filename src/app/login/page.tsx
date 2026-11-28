@@ -7,7 +7,7 @@ export const metadata = { title: "Sign in" };
 
 export default async function LoginPage() {
   const session = await getSession();
-  if (session) redirect("/");
+  if (session) redirect("/dashboard");
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
