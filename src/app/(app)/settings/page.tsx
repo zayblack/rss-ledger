@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { toNumber } from "@/lib/money";
 import { Alert, Card, CardBody, CardHeader, PageHeader, buttonClass } from "@/components/ui";
-import { LevelsEditor, PasswordForm, ResourceForm, ThemeForm, WorkspaceForm } from "./forms";
+import { LevelsEditor, PasswordForm, ResourceForm, TemplatePicker, ThemeForm, WorkspaceForm } from "./forms";
 
 export const metadata = { title: "Settings" };
 
@@ -69,6 +69,13 @@ export default async function SettingsPage() {
               currentTheme={session.tenant.theme}
               currentAccent={session.tenant.themeAccent}
             />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Workspace templates" subtitle="Starter setups by plan." />
+          <CardBody className="pt-3">
+            <TemplatePicker plan={session.tenant.plan} />
           </CardBody>
         </Card>
 

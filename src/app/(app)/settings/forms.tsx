@@ -11,6 +11,8 @@ import {
   type FormState,
 } from "@/actions/settings";
 import { THEMES, themeTierOk } from "@/lib/themes";
+import { TEMPLATES, templatesForPlan } from "@/lib/templates";
+import { applyTemplateAction } from "@/actions/settings";
 import {
   Alert,
   Button,
@@ -75,6 +77,57 @@ export function ThemeForm({
         Mid unlocks ROYGBIV accent themes. Premium adds a fully custom accent color.
       </p>
     </form>
+  );
+}
+
+function TemplateCard({ template, ok }: { template: (typeof TEMPLATES)[number]; ok: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    applyTemplateAction,
+    {},
+  );
+  return (
+    <div className={`rounded-lg border border-line p-3 ${ok ? "" : "opacity-60"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-ink">{template.name}</p>
+        <span className="text-[10px] uppercase text-faint">{template.tier}</span>
+      </div>
+      <p className="mt-1 text-[11px] text-muted">{template.description}</p>
+      <p className="mt-1 text-[10px] text-faint">
+        {template.resources.length} resources · {template.levels.length} levels
+      </p>
+      {state.error ? <p className="mt-1 text-[10px] text-danger">{state.error}</p> : null}
+      {state.success ? <p className="mt-1 text-[10px] text-accent">{state.success}</p> : null}
+      {ok ? (
+        <form action={action} className="mt-2">
+          <input type="hidden" name="templateId" value={template.id} />
+          <button
+            type="submit"
+            disabled={pending}
+            className="text-xs text-accent hover:underline disabled:opacity-50"
+          >
+            {pending ? "Applying…" : "Apply"}
+          </button>
+        </form>
+      ) : (
+        <p className="mt-2 text-[10px] text-faint">Upgrade to unlock</p>
+      )}
+    </div>
+  );
+}
+
+export function TemplatePicker({ plan }: { plan: string }) {
+  const available = templatesForPlan(plan);
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted">
+        Apply a starter setup to this workspace. Replaces resources and trading-post levels; blocked if stock exists.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {TEMPLATES.map((t) => (
+          <TemplateCard key={t.id} template={t} ok={available.some((a) => a.id === t.id)} />
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ import { hashPassword, requireSession, requireManager, verifyPassword } from "@/
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
 import { themeTierOk } from "@/lib/themes";
+import { templateById, templatesForPlan } from "@/lib/templates";
 
 export type FormState = { error?: string; success?: string };
 
@@ -233,6 +234,76 @@ export async function updateThemeAction(
   revalidatePath("/");
   revalidatePath("/settings");
   return { success: "Theme updated." };
+}
+
+export async function applyTemplateAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireSession();
+  const tenantId = session.tenant.id;
+
+  const templateId = String(formData.get("templateId") ?? "").trim();
+  const template = templateById(templateId);
+  if (!template) return { error: "Unknown template." };
+
+  if (!templatesForPlan(session.tenant.plan).some((t) => t.id === templateId)) {
+    return { error: "This template requires a higher plan." };
+  }
+
+  const deliveryCount = await prisma.delivery.count({ where: { tenantId } });
+  if (deliveryCount > 0) {
+    return { error: "Remove existing stock and deliveries before applying a template." };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.tradingPostLevel.deleteMany({ where: { tenantId } });
+    await tx.resource.deleteMany({ where: { tenantId } });
+
+    for (const r of template.resources) {
+      await tx.resource.create({
+        data: {
+          tenantId,
+          name: r.name,
+          unitLabel: r.unitLabel,
+          unitPrice: r.unitPrice,
+          lowStockThreshold: r.lowStockThreshold,
+        },
+      });
+    }
+    for (const l of template.levels) {
+      await tx.tradingPostLevel.create({
+        data: {
+          tenantId,
+          level: l.level,
+          maxCargoValue: l.maxCargoValue,
+          taxRateBps: l.taxRateBps,
+          flatFee: l.flatFee,
+          minTax: l.minTax,
+        },
+      });
+    }
+
+    await tx.tenant.update({
+      where: { id: tenantId },
+      data: { currency: template.currency, theme: template.theme, themeAccent: null },
+    });
+
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "template.applied",
+      entity: "tenant",
+      entityId: tenantId,
+      detail: `Applied template "${template.name}"`,
+    });
+  });
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/settings");
+  revalidatePath("/inventory");
+  return { success: `Applied template "${template.name}".` };
 }
 
 export async function loadDemoDataAction(): Promise<void> {
