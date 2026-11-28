@@ -146,7 +146,7 @@ export function Shell({
                   "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
                   active
                     ? "bg-accent/10 font-medium text-accent"
-                    : "text-muted hover:bg-white/[0.04] hover:text-ink",
+                    : "text-muted hover:bg-surface-2/60 hover:text-ink",
                 )}
               >
                 <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />
@@ -169,7 +169,7 @@ export function Shell({
               <button
                 type="submit"
                 title="Sign out"
-                className="grid size-7 place-items-center rounded-md text-faint transition-colors hover:bg-white/[0.06] hover:text-danger"
+                className="grid size-7 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-danger"
               >
                 <LogOut className="size-3.5" />
               </button>
@@ -189,7 +189,7 @@ export function Shell({
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-white/[0.06] hover:text-ink"
+                className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
                 aria-label="Open menu"
                 aria-expanded={menuOpen}
               >
@@ -222,7 +222,7 @@ export function Shell({
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-white/[0.06] hover:text-ink"
+                  className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
                   aria-label="Close menu"
                 >
                   <X className="size-5" />
@@ -242,7 +242,7 @@ export function Shell({
                         "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
                         active
                           ? "bg-accent/10 font-medium text-accent"
-                          : "text-muted hover:bg-white/[0.04] hover:text-ink",
+                          : "text-muted hover:bg-surface-2/60 hover:text-ink",
                       )}
                     >
                       <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />

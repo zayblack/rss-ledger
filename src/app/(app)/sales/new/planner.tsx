@@ -267,7 +267,7 @@ export function Planner({
                     key={resource.id}
                     className={cn(
                       "grid grid-cols-2 items-end gap-2 rounded-lg border px-3 py-2.5 sm:grid-cols-[1.2fr_0.8fr_0.8fr_1fr]",
-                      quantity > 0 ? "border-line-strong bg-white/[0.02]" : "border-line",
+                      quantity > 0 ? "border-line-strong bg-surface-2/40" : "border-line",
                     )}
                   >
                     <div className="col-span-2 sm:col-span-1">

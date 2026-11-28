@@ -241,7 +241,7 @@ export default async function DashboardPage() {
                       className={
                         day.net > 0
                           ? "w-full rounded-t-sm bg-accent/35 transition-colors group-hover:bg-accent/60"
-                          : "w-full rounded-t-sm bg-white/[0.05]"
+                          : "w-full rounded-t-sm bg-surface-2/50"
                       }
                       style={{ height: `${day.net > 0 ? Math.max(4, (day.net / chartMax) * 100) : 2}%` }}
                       title={`${formatDate(day.date)} — ${formatMoney(day.net, currency)}`}
@@ -469,7 +469,7 @@ export default async function DashboardPage() {
                 <li key={step.label}>
                   <Link
                     href={step.href}
-                    className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-xs transition-colors hover:border-line-strong hover:bg-white/[0.03]"
+                    className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-xs transition-colors hover:border-line-strong hover:bg-surface-2/50"
                   >
                     {step.done ? (
                       <CheckCircle2 className="size-4 shrink-0 text-accent" />

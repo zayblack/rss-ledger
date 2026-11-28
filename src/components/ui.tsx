@@ -13,11 +13,11 @@ const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-[#052a20] hover:bg-[#4ee3b0] shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset]",
-  secondary: "border border-line-strong bg-surface-2 text-ink hover:bg-white/[0.06]",
-  ghost: "text-muted hover:bg-white/[0.05] hover:text-ink",
-  danger: "border border-danger/30 bg-danger/10 text-danger hover:bg-danger/15",
-  subtle: "bg-white/[0.05] text-ink hover:bg-white/[0.09]",
+  primary: "bg-accent text-[#052a20] hover:bg-accent/85 shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset]",
+  secondary: "border border-line-strong bg-surface-2 text-ink hover:bg-surface-2/70",
+  ghost: "text-muted hover:bg-surface-2/60 hover:text-ink",
+  danger: "border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20",
+  subtle: "bg-surface-2/50 text-ink hover:bg-surface-2/80",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -129,7 +129,7 @@ export function Field({
 type Tone = "neutral" | "success" | "warn" | "danger" | "info" | "accent";
 
 const badgeTones: Record<Tone, string> = {
-  neutral: "border-line-strong bg-white/[0.04] text-muted",
+  neutral: "border-line-strong bg-surface-2/60 text-muted",
   success: "border-accent/25 bg-accent/10 text-accent",
   warn: "border-warn/25 bg-warn/10 text-warn",
   danger: "border-danger/25 bg-danger/10 text-danger",
@@ -230,7 +230,7 @@ export function Alert({
   className?: string;
 }) {
   const tones: Record<Tone, string> = {
-    neutral: "border-line-strong bg-white/[0.03] text-muted",
+    neutral: "border-line-strong bg-surface-2/50 text-muted",
     success: "border-accent/25 bg-accent/[0.07] text-accent",
     warn: "border-warn/25 bg-warn/[0.07] text-warn",
     danger: "border-danger/25 bg-danger/[0.07] text-danger",
@@ -323,7 +323,7 @@ export function Td({
 }
 
 export function Tr({ className, ...props }: ComponentProps<"tr">) {
-  return <tr className={cn("transition-colors hover:bg-white/[0.02]", className)} {...props} />;
+  return <tr className={cn("transition-colors hover:bg-surface-2/40", className)} {...props} />;
 }
 
 /* --------------------------------- Progress -------------------------------- */
@@ -344,7 +344,7 @@ export function ProgressBar({
     info: "bg-info",
   };
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-2", className)}>
       <div
         className={cn("h-full rounded-full transition-all", tones[tone])}
         style={{ width: `${Math.max(0, Math.min(100, value))}%` }}

@@ -70,7 +70,7 @@ export default async function SalesPage({
               className={cn(
                 "rounded-md px-3 py-1.5 text-xs transition-colors",
                 active === filter.key
-                  ? "bg-white/[0.07] font-medium text-ink"
+                  ? "bg-surface-2/70 font-medium text-ink"
                   : "text-muted hover:text-ink",
               )}
             >
