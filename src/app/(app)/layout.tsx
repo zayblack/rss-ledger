@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/auth";
 import { Shell } from "@/components/shell";
+import { DisplayModeReporter } from "@/components/display-mode-reporter";
 import { unreadCount } from "@/lib/notifications";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       themeAccent={session.tenant.themeAccent}
       unreadNotifications={unread}
     >
+      <DisplayModeReporter />
       {children}
     </Shell>
   );

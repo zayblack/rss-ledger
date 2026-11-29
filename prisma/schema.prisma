@@ -89,6 +89,12 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
 
+  // How the app was launched: "standalone" when installed to the home screen,
+  // otherwise "browser" / "minimal-ui" / "fullscreen". Reported by the client
+  // on load; null until the first report. Used to decide whether a Play Store
+  // listing is worth it (see `npm run install-share`).
+  displayMode String?
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])

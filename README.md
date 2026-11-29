@@ -41,6 +41,7 @@ data** button on an empty workspace.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check` | Regression checks for money, packing, and references |
 | `npm run icons` | Regenerate PNG app icons from `public/icon.svg` |
+| `npm run install-share` | Share of active sessions launched as an installed app |
 | `npm run db:migrate` | Create and apply a migration in development |
 | `npm run db:deploy` | Apply pending migrations in production |
 | `npm run db:reset` | Drop, re-migrate, and re-seed the database |
@@ -131,6 +132,20 @@ Already in the repo:
 | `scripts/generate-icons.mjs` | Rasterizes the icons from `public/icon.svg` (`npm run icons`) |
 | `src/app/.well-known/assetlinks.json/route.ts` | Digital Asset Links, driven by env vars |
 | `twa-manifest.json` | Bubblewrap build config — edit the `example.com` placeholders |
+
+### Measuring demand first
+
+The app reports on load whether it was launched installed (`standalone`) or in a
+browser tab, stored on `Session.displayMode`. After a few weeks of real use:
+
+```bash
+npm run install-share
+```
+
+A high standalone share means users already want the app form, so a Play listing
+helps them find it. A near-zero share means the bottleneck is acquisition, not
+packaging — the $25 would not fix anything. Only non-expired sessions are counted,
+so this is a rolling 30-day view of how active users actually launch the app.
 
 ### Before building
 
