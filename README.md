@@ -40,6 +40,7 @@ data** button on an empty workspace.
 | `npm run build` | Production build (runs TypeScript) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check` | Regression checks for money, packing, and references |
+| `npm run icons` | Regenerate PNG app icons from `public/icon.svg` |
 | `npm run db:migrate` | Create and apply a migration in development |
 | `npm run db:deploy` | Apply pending migrations in production |
 | `npm run db:reset` | Drop, re-migrate, and re-seed the database |
@@ -114,6 +115,66 @@ password once. Sign in and change it in Settings → Security.
 - No customer checkout — sales are logged manually by the seller.
 - Suppliers do not log in; they are records managed by the seller.
 
+## Android app (TWA)
+
+The web app is installable as a PWA today. To ship it on Google Play it is wrapped
+as a **Trusted Web Activity** (TWA): a thin Android shell that opens the live site
+fullscreen, with no browser chrome. It is not an offline app — it needs the server.
+
+Already in the repo:
+
+| File | Purpose |
+|---|---|
+| `public/icon-192.png`, `public/icon-512.png` | Launcher / manifest icons (Play requires 512×512 PNG) |
+| `public/icon-maskable-512.png` | Adaptive icon with the artwork inside the safe zone |
+| `public/apple-touch-icon.png` | iOS home-screen icon |
+| `scripts/generate-icons.mjs` | Rasterizes the icons from `public/icon.svg` (`npm run icons`) |
+| `src/app/.well-known/assetlinks.json/route.ts` | Digital Asset Links, driven by env vars |
+| `twa-manifest.json` | Bubblewrap build config — edit the `example.com` placeholders |
+
+### Before building
+
+1. **Host the app on a public HTTPS domain.** TWA cannot point at `localhost`, and
+   Android shows an address bar if the domain isn't verified.
+2. **Edit `twa-manifest.json`**: replace every `example.com` with your domain and
+   set `packageId` to your own reverse-domain ID. The committed `com.example.*`
+   value is a placeholder — Google Play refuses to publish any package name under
+   `com.example`, `com.android` or `android`, so it cannot ship by accident.
+   Bump `appVersionCode` on each upload.
+3. **Set the env vars** on the server (see `.env.example`):
+
+   ```bash
+   ANDROID_PACKAGE_NAME="com.yourbrand.stockledger"   # must equal packageId
+   ANDROID_SHA256_CERT_FINGERPRINTS="AA:BB:…,CC:DD:…"
+   ```
+
+4. **Build the bundle:**
+
+   ```bash
+   npm install -g @bubblewrap/cli
+   bubblewrap build          # first run downloads a JDK + Android SDK
+   ```
+
+   `bubblewrap init --manifest=https://your-domain/manifest.webmanifest` is the
+   alternative if you'd rather generate `twa-manifest.json` from the live site.
+
+### Fingerprints
+
+Both keys must be listed, comma-separated:
+
+- **Upload key** — what Bubblewrap signs with:
+  `keytool -list -v -keystore android.keystore -alias android | grep SHA256`
+- **Play App Signing key** — Play Console → Release → Setup → App signing.
+  Google re-signs the bundle, so this is the fingerprint the device actually sees.
+
+A wrong or missing fingerprint is the usual cause of "the app works but shows a
+URL bar". Verify with
+`https://your-domain/.well-known/assetlinks.json` — it returns `404` with an
+explanation until `ANDROID_SHA256_CERT_FINGERPRINTS` is set.
+
+The keystore and `android/` build output are gitignored. Back up the keystore;
+losing it means you cannot publish updates under the same package name.
+
 ## Project layout
 
 ```
@@ -122,5 +183,6 @@ src/app/         routes (Next.js App Router)
 src/actions/     server actions (mutations)
 src/lib/         db, money, calc, format, auth, audit, defaults
 src/components/  UI primitives + shell
-scripts/         check-calc.ts (regression checks)
+scripts/         check-calc.ts (regression checks), generate-icons.mjs
+twa-manifest.json  Android (TWA) build config
 ```

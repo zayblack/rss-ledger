@@ -8,3 +8,8 @@ prisma/dev.db
 tsconfig.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Android (TWA) build output and signing material
+android/
+*.keystore
+*.jks
