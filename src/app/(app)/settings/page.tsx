@@ -71,7 +71,7 @@ export default async function SettingsPage({
         }
       />
 
-      <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-line pb-2">
+      <nav className="mb-4 flex flex-wrap gap-1 border-b border-line pb-2">
         {TABS.filter((t) => (t.id === "danger" ? session.membership.role === "owner" : true)).map(
           (t) => (
             <Link

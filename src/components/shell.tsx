@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BarChart3,
@@ -88,6 +88,7 @@ export function Shell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const nav = NAV.filter((item) => !item.ownerOnly || role === "owner");
   const [menuOpen, setMenuOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
@@ -274,26 +275,59 @@ export function Shell({
                 {nav.map((item) => {
                   const active = isActive(pathname, item.href);
                   const Icon = item.icon;
+                  const isSettings = item.href === "/settings";
+                  const onSettings = pathname.startsWith("/settings");
                   return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-                        active
-                          ? "bg-accent/10 font-medium text-accent"
-                          : "text-muted hover:bg-surface-2/60 hover:text-ink",
-                      )}
-                    >
-                      <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />
-                      {item.label}
-                      {item.href === "/notifications" && unreadNotifications > 0 ? (
-                        <span className="ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-[#052a20]">
-                          {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                        </span>
+                    <div key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                          active
+                            ? "bg-accent/10 font-medium text-accent"
+                            : "text-muted hover:bg-surface-2/60 hover:text-ink",
+                        )}
+                      >
+                        <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />
+                        {item.label}
+                        {item.href === "/notifications" && unreadNotifications > 0 ? (
+                          <span className="ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-[#052a20]">
+                            {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                          </span>
+                        ) : null}
+                      </Link>
+                      {isSettings && onSettings ? (
+                        <div className="ml-3 mt-0.5 space-y-0.5 border-l border-line pl-3">
+                          {[
+                            { id: "general", label: "General" },
+                            { id: "templates", label: "Templates" },
+                            { id: "workspaces", label: "Workspaces" },
+                            { id: "catalog", label: "Catalog" },
+                            { id: "security", label: "Security" },
+                            { id: "danger", label: "Danger zone" },
+                          ].map((t) => {
+                            const currentTab = searchParams.get("tab") ?? "general";
+                            const activeTab = currentTab === t.id;
+                            return (
+                              <Link
+                                key={t.id}
+                                href={`/settings?tab=${t.id}`}
+                                onClick={() => setMenuOpen(false)}
+                                className={cn(
+                                  "block rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                                  activeTab
+                                    ? "bg-accent/10 font-medium text-accent"
+                                    : "text-muted hover:bg-surface-2/60 hover:text-ink",
+                                )}
+                              >
+                                {t.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
                       ) : null}
-                    </Link>
+                    </div>
                   );
                 })}
               </nav>
