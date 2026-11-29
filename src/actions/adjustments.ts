@@ -63,8 +63,8 @@ export async function recordAdjustmentAction(
             tenantId,
             supplierId,
             resourceId,
-            quantity: amount,
-            unitCost: 0,
+            quantity: BigInt(amount),
+            unitCost: 0n,
             receivedAt: occurredAt,
             note: `Adjustment: ${reason || "stock increase"}`,
           },
@@ -75,8 +75,8 @@ export async function recordAdjustmentAction(
             deliveryId: delivery.id,
             supplierId,
             resourceId,
-            quantityReceived: amount,
-            quantityRemaining: amount,
+            quantityReceived: BigInt(amount),
+            quantityRemaining: BigInt(amount),
             receivedAt: occurredAt,
           },
         });
@@ -92,7 +92,7 @@ export async function recordAdjustmentAction(
           if (take <= 0) continue;
           await tx.lot.update({
             where: { id: lot.id },
-            data: { quantityRemaining: { decrement: take } },
+            data: { quantityRemaining: { decrement: BigInt(take) } },
           });
           need -= take;
         }

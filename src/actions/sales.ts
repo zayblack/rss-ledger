@@ -186,9 +186,9 @@ export async function createSaleAction(
               data: {
                 saleId: sale.id,
                 resourceId: line.resourceId,
-                quantity: line.quantity,
-                unitPrice: line.unitPrice,
-                lineTotal,
+                quantity: BigInt(line.quantity),
+                unitPrice: BigInt(line.unitPrice),
+                lineTotal: BigInt(lineTotal),
               },
             });
 
@@ -216,7 +216,7 @@ export async function createSaleAction(
 
               await tx.lot.update({
                 where: { id: lot.id },
-                data: { quantityRemaining: { decrement: take } },
+                data: { quantityRemaining: { decrement: BigInt(take) } },
               });
 
               await tx.lotConsumption.create({
@@ -225,11 +225,10 @@ export async function createSaleAction(
                   saleLineId: createdLine.id,
                   lotId: lot.id,
                   supplierId: lot.supplierId,
-                  quantity: take,
-                  unitPrice: line.unitPrice,
+                  quantity: BigInt(take),
+                  unitPrice: BigInt(line.unitPrice),
                   shareBps: supplier.shareBps,
-                  shareAmount,
-                },
+                  shareAmount: BigInt(shareAmount),                },
               });
 
               credits.set(lot.supplierId, (credits.get(lot.supplierId) ?? 0) + shareAmount);
@@ -249,9 +248,9 @@ export async function createSaleAction(
                 saleId: sale.id,
                 seq: trip.seq,
                 level: trip.level,
-                capacity: trip.capacity,
-                cargoValue: trip.cargoValue,
-                tax: trip.tax,
+                capacity: BigInt(trip.capacity),
+                cargoValue: BigInt(trip.cargoValue),
+                tax: BigInt(trip.tax),
               },
             });
 
@@ -260,9 +259,9 @@ export async function createSaleAction(
                 data: {
                   tripId: createdTrip.id,
                   resourceId: item.resourceId,
-                  quantity: item.quantity,
-                  unitPrice: item.unitPrice,
-                  value: item.value,
+                  quantity: BigInt(item.quantity),
+                  unitPrice: BigInt(item.unitPrice),
+                  value: BigInt(item.value),
                 },
               });
             }
@@ -277,7 +276,7 @@ export async function createSaleAction(
                 tenantId,
                 supplierId,
                 type: "credit",
-                amount,
+                amount: BigInt(amount),
                 refType: "sale",
                 refId: sale.id,
                 occurredAt: soldAt,
@@ -291,10 +290,10 @@ export async function createSaleAction(
             data: {
               status: "posted",
               postedAt: new Date(),
-              grossTotal: plan.gross,
-              taxTotal: plan.tax,
-              netTotal: plan.net,
-              supplierShareTotal,
+              grossTotal: BigInt(plan.gross),
+              taxTotal: BigInt(plan.tax),
+              netTotal: BigInt(plan.net),
+              supplierShareTotal: BigInt(supplierShareTotal),
             },
           });
 
@@ -429,7 +428,7 @@ export async function voidSaleAction(formData: FormData): Promise<void> {
           tenantId,
           supplierId: credit.supplierId,
           type: "reversal",
-          amount: -toNumber(credit.amount),
+          amount: -credit.amount,
           refType: "sale",
           refId: id,
           occurredAt: new Date(),

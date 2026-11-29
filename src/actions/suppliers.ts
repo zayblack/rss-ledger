@@ -132,7 +132,7 @@ export async function recordPaymentAction(
       data: {
         tenantId,
         supplierId,
-        amount,
+        amount: BigInt(amount),
         method,
         paidAt,
         note: note || null,
@@ -144,7 +144,7 @@ export async function recordPaymentAction(
         tenantId,
         supplierId,
         type: "payment",
-        amount: -amount,
+        amount: -BigInt(amount),
         refType: "payment",
         refId: payment.id,
         occurredAt: paidAt,

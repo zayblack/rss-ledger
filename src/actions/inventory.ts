@@ -20,8 +20,11 @@ export async function recordDeliveryAction(
   const supplierId = String(formData.get("supplierId") ?? "");
   const resourceId = String(formData.get("resourceId") ?? "");
   const quantity = parseAmountInput(formData.get("quantity"));
-  const unitCost = parseAmountInput(formData.get("unitCost")) ?? 0;
-  const receivedAt = parseDateInput(String(formData.get("receivedAt") ?? ""));
+  const unitCostRaw = formData.get("unitCost");
+  const unitCost = unitCostRaw === null || String(unitCostRaw).trim() === ""
+    ? 0
+    : parseAmountInput(unitCostRaw);
+  if (unitCost === null) return { error: "Unit cost must be a whole number." };  const receivedAt = parseDateInput(String(formData.get("receivedAt") ?? ""));
   const note = String(formData.get("note") ?? "").trim();
 
   if (!supplierId || !resourceId) return { error: "Choose a supplier and a resource." };
@@ -42,8 +45,8 @@ export async function recordDeliveryAction(
         tenantId,
         supplierId,
         resourceId,
-        quantity,
-        unitCost,
+        quantity: BigInt(quantity),
+        unitCost: BigInt(unitCost),
         receivedAt,
         note: note || null,
       },
@@ -55,8 +58,8 @@ export async function recordDeliveryAction(
         deliveryId: delivery.id,
         supplierId,
         resourceId,
-        quantityReceived: quantity,
-        quantityRemaining: quantity,
+        quantityReceived: BigInt(quantity),
+        quantityRemaining: BigInt(quantity),
         receivedAt,
       },
     });

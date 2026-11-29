@@ -122,6 +122,12 @@ export function verifyPaymongoSignature(rawBody: string, signatureHeader: string
   const liveSig = parts.li;
   if (!timestamp) return false;
 
+  // Reject stale or future-dated deliveries to prevent replay attacks.
+  const timestampSeconds = Number(timestamp);
+  if (!Number.isFinite(timestampSeconds)) return false;
+  const ageSeconds = Math.abs(Math.floor(Date.now() / 1000) - timestampSeconds);
+  if (ageSeconds > 5 * 60) return false;
+
   const crypto = require("node:crypto") as typeof import("node:crypto");
   const signedPayload = `${timestamp}.${rawBody}`;
   const computed = crypto.createHmac("sha256", secret).update(signedPayload).digest("hex");
