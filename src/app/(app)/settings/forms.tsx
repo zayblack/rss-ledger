@@ -12,7 +12,7 @@ import {
 } from "@/actions/settings";
 import { THEMES, themeTierOk } from "@/lib/themes";
 import { TEMPLATES, templatesForPlan } from "@/lib/templates";
-import { applyTemplateAction } from "@/actions/settings";
+import { applyTemplateAction, resetWorkspaceAction } from "@/actions/settings";
 import {
   Alert,
   Button,
@@ -128,6 +128,32 @@ export function TemplatePicker({ plan }: { plan: string }) {
         ))}
       </div>
     </div>
+  );
+}
+
+export function ResetWorkspaceForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    resetWorkspaceAction,
+    {},
+  );
+  return (
+    <form action={action} className="space-y-3">
+      {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <p className="text-xs text-muted">
+        Permanently deletes all resources, levels, suppliers, stock, sales, and payments for this workspace. Type{" "}
+        <span className="font-mono text-ink">RESET</span> to confirm.
+      </p>
+      <Field label="Confirmation">
+        <Input name="confirm" placeholder="RESET" />
+      </Field>
+      <Field label="Your password">
+        <Input name="password" type="password" placeholder="••••••••" />
+      </Field>
+      <Button type="submit" variant="danger" className="w-full" disabled={pending}>
+        {pending ? "Resetting…" : "Reset workspace"}
+      </Button>
+    </form>
   );
 }
 

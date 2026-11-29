@@ -71,6 +71,7 @@ export function Shell({
   role,
   theme,
   themeAccent,
+  unreadNotifications = 0,
   children,
 }: {
   tenantName: string;
@@ -80,6 +81,7 @@ export function Shell({
   role: string;
   theme: string;
   themeAccent: string | null;
+  unreadNotifications?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -150,6 +152,11 @@ export function Shell({
               >
                 <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />
                 {item.label}
+                {item.href === "/notifications" && unreadNotifications > 0 ? (
+                  <span className="ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-[#052a20]">
+                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
@@ -246,6 +253,11 @@ export function Shell({
                     >
                       <Icon className={cn("size-4", active ? "text-accent" : "text-faint")} />
                       {item.label}
+                      {item.href === "/notifications" && unreadNotifications > 0 ? (
+                        <span className="ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-[#052a20]">
+                          {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                        </span>
+                      ) : null}
                     </Link>
                   );
                 })}

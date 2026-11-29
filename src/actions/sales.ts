@@ -379,6 +379,7 @@ export async function createSaleAction(
       revalidatePath("/inventory");
       revalidatePath("/suppliers");
       revalidatePath("/notifications");
+      revalidatePath("/", "layout");
 
       return { ok: true, id: saleId };
     } catch (error) {

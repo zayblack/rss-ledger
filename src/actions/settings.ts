@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { hashPassword, requireSession, requireManager, verifyPassword } from "@/lib/auth";
+import { hashPassword, requireSession, requireManager, requireOwner, verifyPassword } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
 import { themeTierOk } from "@/lib/themes";
@@ -304,6 +304,63 @@ export async function applyTemplateAction(
   revalidatePath("/settings");
   revalidatePath("/inventory");
   return { success: `Applied template "${template.name}".` };
+}
+
+export async function resetWorkspaceAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireOwner();
+  const tenantId = session.tenant.id;
+  const confirm = String(formData.get("confirm") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (confirm !== "RESET") {
+    return { error: "Type RESET to confirm." };
+  }
+  if (!password) {
+    return { error: "Enter your password to confirm." };
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { passwordHash: true },
+  });
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    return { error: "Incorrect password." };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.lotConsumption.deleteMany({ where: { sale: { tenantId } } });
+    await tx.trip.deleteMany({ where: { sale: { tenantId } } });
+    await tx.saleLine.deleteMany({ where: { sale: { tenantId } } });
+    await tx.sale.deleteMany({ where: { tenantId } });
+    await tx.supplierLedgerEntry.deleteMany({ where: { tenantId } });
+    await tx.payment.deleteMany({ where: { tenantId } });
+    await tx.lot.deleteMany({ where: { tenantId } });
+    await tx.delivery.deleteMany({ where: { tenantId } });
+    await tx.resource.deleteMany({ where: { tenantId } });
+    await tx.tradingPostLevel.deleteMany({ where: { tenantId } });
+    await tx.supplier.deleteMany({ where: { tenantId, isSystem: false } });
+    await tx.tenant.update({
+      where: { id: tenantId },
+      data: { salesThisMonth: 0, monthResetAt: null },
+    });
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "workspace.reset",
+      entity: "tenant",
+      entityId: tenantId,
+      detail: "Workspace data reset.",
+    });
+  });
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/settings");
+  revalidatePath("/inventory");
+  revalidatePath("/suppliers");
+  revalidatePath("/sales");
+  return { success: "Workspace reset." };
 }
 
 export async function loadDemoDataAction(): Promise<void> {

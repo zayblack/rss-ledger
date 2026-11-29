@@ -17,6 +17,7 @@ export async function markNotificationReadAction(formData: FormData): Promise<vo
     data: { readAt: new Date() },
   });
   revalidatePath("/notifications");
+  revalidatePath("/", "layout");
 }
 
 export async function markAllNotificationsReadAction(): Promise<void> {
@@ -30,4 +31,5 @@ export async function markAllNotificationsReadAction(): Promise<void> {
     data: { readAt: new Date() },
   });
   revalidatePath("/notifications");
+  revalidatePath("/", "layout");
 }

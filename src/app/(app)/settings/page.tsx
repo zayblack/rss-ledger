@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { toNumber } from "@/lib/money";
 import { Alert, Card, CardBody, CardHeader, PageHeader, buttonClass } from "@/components/ui";
-import { LevelsEditor, PasswordForm, ResourceForm, TemplatePicker, ThemeForm, WorkspaceForm } from "./forms";
+import { LevelsEditor, PasswordForm, ResetWorkspaceForm, ResourceForm, TemplatePicker, ThemeForm, WorkspaceForm } from "./forms";
 
 export const metadata = { title: "Settings" };
 
@@ -78,6 +78,15 @@ export default async function SettingsPage() {
             <TemplatePicker plan={session.tenant.plan} />
           </CardBody>
         </Card>
+
+        {session.membership.role === "owner" ? (
+          <Card>
+            <CardHeader title="Danger zone" subtitle="Destructive actions." />
+            <CardBody className="pt-3">
+              <ResetWorkspaceForm />
+            </CardBody>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader
