@@ -1,5 +1,5 @@
-// Rasterizes public/icon.svg into the PNG sizes the web manifest and Android
-// launcher need. Run with `npm run icons` after changing the source SVG.
+// Rasterizes public/icon.svg into the PNG sizes the web manifest and home-screen
+// install need. Run with `npm run icons` after changing the source SVG.
 //
 // Uses the `sharp` build that ships with Next.js (an optional dependency used
 // for image optimization), so there is no extra install step.

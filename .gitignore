@@ -9,7 +9,6 @@ tsconfig.tsbuildinfo
 next-env.d.ts
 .DS_Store
 
-# Android (TWA) build output and signing material
-android/
+# Signing material — never commit keys
 *.keystore
 *.jks
