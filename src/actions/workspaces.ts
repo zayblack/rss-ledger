@@ -2,12 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { canCreateWorkspace } from "@/lib/entitlements";
 import { logAudit } from "@/lib/audit";
-import { SESSION_COOKIE } from "@/lib/auth";
 
 export type FormState = { error?: string; success?: string };
 
@@ -21,9 +19,8 @@ export async function switchWorkspaceAction(formData: FormData): Promise<void> {
   });
   if (!membership) redirect("/dashboard");
 
-  const jar = await cookies();
-  await prisma.session.updateMany({
-    where: { userId: session.user.id, token: jar.get(SESSION_COOKIE)?.value ?? "" },
+  await prisma.session.update({
+    where: { id: session.sessionId },
     data: { activeTenantId: tenantId },
   });
 
