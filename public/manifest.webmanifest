@@ -5,7 +5,7 @@
   "description": "Track stock, sales, and supplier payables.",
   "start_url": "/dashboard",
   "scope": "/",
-  "display": "standalone",
+  "display": "standalone",\n  "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#070a0e",
   "theme_color": "#070a0e",
   "lang": "en",
