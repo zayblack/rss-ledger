@@ -10,7 +10,7 @@ export default async function LoginPage() {
   if (session) redirect("/dashboard");
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:grid-cols-[1.05fr_1fr]">
       <section className="grain relative hidden flex-col justify-between border-r border-line bg-surface/40 p-12 lg:flex">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-lg border border-accent/30 bg-accent/15 text-accent">

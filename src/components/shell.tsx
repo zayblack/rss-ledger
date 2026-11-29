@@ -225,13 +225,13 @@ export function Shell({
       </aside>
 
       <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
+                className="grid size-11 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
                 aria-label="Open menu"
                 aria-expanded={menuOpen}
               >
@@ -242,7 +242,7 @@ export function Shell({
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="grid size-9 place-items-center rounded-md text-faint hover:text-danger"
+                className="grid size-11 place-items-center rounded-md text-faint hover:text-danger"
                 title="Sign out"
               >
                 <LogOut className="size-4" />
@@ -258,13 +258,13 @@ export function Shell({
               className="absolute inset-0 bg-black/60 backdrop-blur-sm"
               onClick={() => setMenuOpen(false)}
             />
-            <aside className="absolute left-0 top-0 flex h-full w-72 flex-col border-r border-line bg-canvas px-3 py-5 shadow-xl">
+            <aside className="absolute left-0 top-0 flex h-full w-72 flex-col border-r border-line bg-canvas px-3 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] shadow-xl">
               <div className="flex items-center justify-between px-2">
                 <Brand tenantName={tenantName} />
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  className="grid size-9 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
+                  className="grid size-11 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
                   aria-label="Close menu"
                 >
                   <X className="size-5" />
