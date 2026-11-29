@@ -3,11 +3,11 @@
   "name": "StockLedger",
   "short_name": "Ledger",
   "description": "Track stock, sales, and supplier payables.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "background_color": "#070a0e",
-  "theme_color": "#37d6a0",
+  "theme_color": "#070a0e",
   "lang": "en",
   "dir": "ltr",
   "categories": ["business", "productivity", "finance"],
@@ -15,5 +15,44 @@
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick sale",
+      "short_name": "Sale",
+      "description": "Log a sale without the planner",
+      "url": "/sales/quick",
+      "icons": [{ "src": "/shortcut-sale.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Inventory",
+      "short_name": "Stock",
+      "description": "Stock on hand by resource",
+      "url": "/inventory",
+      "icons": [{ "src": "/shortcut-inventory.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Suppliers",
+      "short_name": "Suppliers",
+      "description": "Balances and payouts",
+      "url": "/suppliers",
+      "icons": [{ "src": "/shortcut-suppliers.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-dashboard.jpg",
+      "sizes": "806x693",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Dashboard with stock, sales and supplier balances"
+    },
+    {
+      "src": "/screenshot-login.jpg",
+      "sizes": "816x693",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Sign in to your workspace"
+    }
   ]
 }
