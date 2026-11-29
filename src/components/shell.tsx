@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
+import { switchWorkspaceAction } from "@/actions/workspaces";
 import { cn } from "./ui";
 import { initials } from "@/lib/format";
 import { themeCssVars } from "@/lib/themes";
@@ -72,6 +73,7 @@ export function Shell({
   theme,
   themeAccent,
   unreadNotifications = 0,
+  workspaces = [],
   children,
 }: {
   tenantName: string;
@@ -82,11 +84,13 @@ export function Shell({
   theme: string;
   themeAccent: string | null;
   unreadNotifications?: number;
+  workspaces?: { id: string; name: string; role: string; active: boolean }[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const nav = NAV.filter((item) => !item.ownerOnly || role === "owner");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
   // Close the mobile drawer on navigation.
   useEffect(() => {
@@ -133,6 +137,37 @@ export function Shell({
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface/50 px-3 py-5 lg:flex">
         <div className="px-2">
           <Brand tenantName={tenantName} />
+          {workspaces.length > 1 ? (
+            <div className="relative mt-2">
+              <button
+                type="button"
+                onClick={() => setWorkspaceOpen((v) => !v)}
+                className="flex w-full items-center justify-between rounded-md border border-line bg-surface-2/60 px-2.5 py-1.5 text-xs text-muted transition-colors hover:text-ink"
+              >
+                <span className="truncate">{tenantName}</span>
+                <span className="text-[10px]">▾</span>
+              </button>
+              {workspaceOpen ? (
+                <div className="absolute left-0 right-0 z-30 mt-1 rounded-lg border border-line bg-canvas p-1 shadow-lg">
+                  {workspaces.map((w) => (
+                    <form key={w.id} action={switchWorkspaceAction}>
+                      <input type="hidden" name="tenantId" value={w.id} />
+                      <button
+                        type="submit"
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                          w.active ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-surface-2/60 hover:text-ink",
+                        )}
+                      >
+                        <span className="truncate">{w.name}</span>
+                        {w.active ? <span className="text-[10px]">✓</span> : null}
+                      </button>
+                    </form>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <nav className="mt-7 flex-1 space-y-0.5">

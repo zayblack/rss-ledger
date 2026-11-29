@@ -61,7 +61,6 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
           memberships: {
             include: { tenant: true },
             orderBy: { createdAt: "asc" },
-            take: 1,
           },
         },
       },
@@ -74,8 +73,12 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
     return null;
   }
 
-  const membership = session.user.memberships[0];
-  if (!membership) return null;
+  // Resolve the active workspace for this session.
+  const memberships = session.user.memberships;
+  if (memberships.length === 0) return null;
+  const activeId = session.activeTenantId;
+  const membership =
+    (activeId ? memberships.find((m) => m.tenantId === activeId) : null) ?? memberships[0];
 
   // Enforce subscription expiry: an expired paid plan reverts to basic.
   let plan = membership.tenant.plan;

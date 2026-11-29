@@ -29,6 +29,21 @@ export type Feature =
 
 export type LimitKey = "resources" | "suppliers" | "members" | "salesPerMonth";
 
+export const WORKSPACE_LIMITS: Record<Plan, number> = {
+  basic: 1,
+  mid: 3,
+  premium: 6,
+};
+
+export function workspaceLimit(plan: string, extra: number = 0): number {
+  const base = WORKSPACE_LIMITS[entitlementsFor(plan).plan];
+  return base + (Number.isFinite(extra) ? extra : 0);
+}
+
+export function canCreateWorkspace(plan: string, ownedCount: number, extra: number = 0): boolean {
+  return ownedCount < workspaceLimit(plan, extra);
+}
+
 export const PLAN_LIMITS: Record<Plan, Record<LimitKey, number>> = {
   basic: { resources: 4, suppliers: 3, members: 1, salesPerMonth: 20 },
   mid: { resources: 20, suppliers: 20, members: 3, salesPerMonth: Infinity },

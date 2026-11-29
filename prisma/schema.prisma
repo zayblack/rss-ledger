@@ -24,6 +24,7 @@ model User {
   name            String
   passwordHash    String
   isPlatformAdmin Boolean  @default(false)
+  extraWorkspaces Int      @default(0)
   createdAt       DateTime @default(now())
 
   memberships     Membership[]
@@ -94,6 +95,9 @@ model Session {
   // on load; null until the first report. Used to decide whether a Play Store
   // listing is worth it (see `npm run install-share`).
   displayMode String?
+
+  // Currently selected workspace for this session.
+  activeTenantId String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

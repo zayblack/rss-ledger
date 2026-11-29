@@ -13,6 +13,7 @@ import {
 import { THEMES, themeTierOk } from "@/lib/themes";
 import { TEMPLATES, templatesForPlan } from "@/lib/templates";
 import { applyTemplateAction, resetWorkspaceAction } from "@/actions/settings";
+import { createWorkspaceAction } from "@/actions/workspaces";
 import {
   Alert,
   Button,
@@ -152,6 +153,28 @@ export function ResetWorkspaceForm() {
       </Field>
       <Button type="submit" variant="danger" className="w-full" disabled={pending}>
         {pending ? "Resetting…" : "Reset workspace"}
+      </Button>
+    </form>
+  );
+}
+
+export function WorkspaceCreateForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    createWorkspaceAction,
+    {},
+  );
+  return (
+    <form action={action} className="space-y-3">
+      {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <Field label="Workspace name">
+        <Input name="name" placeholder="My new workspace" required />
+      </Field>
+      <Field label="Currency">
+        <Input name="currency" defaultValue="Credits" />
+      </Field>
+      <Button type="submit" variant="primary" className="w-full" disabled={pending}>
+        {pending ? "Creating…" : "Create workspace"}
       </Button>
     </form>
   );
