@@ -145,6 +145,11 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### Landing page copy (2026-11-30)
+
+- Landing headline is now "Every Unit. Every Payout. Every Transaction." on desktop and
+  mobile; the long caption is simplified to "A ledger for sellers."
+
 ### Production readiness (2026-11-30)
 
 - Formatted the whole repository so the CI `format:check` gate passes.

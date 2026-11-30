@@ -21,16 +21,13 @@ export default async function HomePage() {
 
         <div className="max-w-md">
           <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight text-ink">
-            Every unit.
+            Every Unit.
             <br />
-            Every tax.
+            Every Payout.
             <br />
-            <span className="text-accent">Every payout.</span>
+            <span className="text-accent">Every Transaction.</span>
           </h1>
-          <p className="mt-5 text-sm leading-relaxed text-muted">
-            A private ledger for in-game resource sellers. Pack sales into trips, see the transport
-            tax before you send, and know exactly what each supplier is owed.
-          </p>
+          <p className="mt-5 text-sm leading-relaxed text-muted">A ledger for sellers.</p>
 
           <ul className="mt-8 space-y-3 text-sm text-muted">
             <li className="flex items-start gap-3">
@@ -62,11 +59,11 @@ export default async function HomePage() {
             <span className="text-sm font-semibold tracking-tight">StockLedger</span>
           </div>
           <h1 className="text-center text-3xl font-semibold leading-[1.1] tracking-tight text-ink">
-            Every unit.
+            Every Unit.
             <br />
-            Every tax.
+            Every Payout.
             <br />
-            <span className="text-accent">Every payout.</span>
+            <span className="text-accent">Every Transaction.</span>
           </h1>
         </div>
 
