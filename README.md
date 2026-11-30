@@ -49,6 +49,29 @@ data** button on an empty workspace.
 | `npm run db:seed` | Seed owner, resources, and trading post levels |
 | `npm run db:studio` | Open Prisma Studio |
 | `npm run user:reset-password` | Generate a new password for an account (CLI) |
+| `npm run user:set-plan` | Set an account's plan locally for testing (CLI) |
+
+## Testing plans locally
+
+Plans are account-level and the billing UI only handles paid upgrades, so use the CLI
+to try the lower tiers (or seed a fresh database on a chosen tier):
+
+```bash
+npm run user:set-plan -- owner@example.com basic     # 1 workspace
+npm run user:set-plan -- owner@example.com mid       # 3 workspaces
+npm run user:set-plan -- owner@example.com premium   # 6 workspaces
+```
+
+It sets the account to `active` with no expiry and writes an audit entry. For a fresh
+database on a specific tier:
+
+```bash
+SEED_PLAN=mid npm run db:reset
+```
+
+`SEED_PLAN` accepts `basic`, `mid`, or `premium` (default: `premium` locally, `basic`
+in production). Start from a fresh database when moving down a tier — existing
+workspaces aren't deleted automatically.
 
 ## Switching to Postgres
 

@@ -132,6 +132,10 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### Local plan testing (2026-11-30)
+- Added `npm run user:set-plan -- <email> <basic|mid|premium>` for switching tiers
+  locally without billing, and documented `SEED_PLAN` in `.env.example` and README.
+
 ### Docker deployment hardening (2026-11-30)
 - `Dockerfile`: create `/app/data` with correct ownership for the SQLite database.
 - `docker-compose.yml`: container name, configurable host port, `env_file`, `NODE_ENV`,
