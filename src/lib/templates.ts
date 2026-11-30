@@ -23,6 +23,7 @@ export type WorkspaceTemplate = {
   currency: string;
   theme: ThemeId;
   numberFormat?: "full" | "compact";
+  perSalePayments?: boolean;
   resources: TemplateResource[];
   levels: TemplateLevel[];
 };
@@ -96,6 +97,7 @@ export const TEMPLATES: WorkspaceTemplate[] = [
     currency: "Credits",
     theme: "orange",
     numberFormat: "compact",
+    perSalePayments: true,
     resources: [
       { name: "Food", unitLabel: "units", unitPrice: 10000, lowStockThreshold: 1000000 },
       { name: "Wood", unitLabel: "units", unitPrice: 10000, lowStockThreshold: 1000000 },

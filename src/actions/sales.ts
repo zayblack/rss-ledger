@@ -394,6 +394,68 @@ export async function createSaleAction(
   return { ok: false, error: "Could not post the sale. Please try again." };
 }
 
+export async function markSaleSharePaidAction(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  const tenantId = session.tenant.id;
+  const saleId = String(formData.get("saleId") ?? "");
+  const supplierId = String(formData.get("supplierId") ?? "");
+  if (!saleId || !supplierId) redirect("/sales");
+
+  if (!session.tenant.perSalePayments) redirect(`/sales/${saleId}`);
+
+  const sale = await prisma.sale.findFirst({ where: { id: saleId, tenantId, status: "posted" } });
+  if (!sale) redirect(`/sales/${saleId}`);
+
+  const supplier = await prisma.supplier.findFirst({ where: { id: supplierId, tenantId } });
+  if (!supplier) redirect(`/sales/${saleId}`);
+
+  const consumptions = await prisma.lotConsumption.findMany({ where: { saleId, supplierId } });
+  const share = consumptions.reduce((s, c) => s + toNumber(c.shareAmount), 0);
+  if (share <= 0) redirect(`/sales/${saleId}`);
+
+  const existing = await prisma.supplierLedgerEntry.findFirst({
+    where: { tenantId, supplierId, type: "payment", refType: "sale", refId: saleId },
+  });
+  if (existing) redirect(`/sales/${saleId}`);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.payment.create({
+      data: {
+        tenantId,
+        supplierId,
+        amount: BigInt(share),
+        method: "sale-share",
+        paidAt: new Date(),
+        note: `Sale ${sale.reference} share`,
+      },
+    });
+    await tx.supplierLedgerEntry.create({
+      data: {
+        tenantId,
+        supplierId,
+        type: "payment",
+        amount: -BigInt(share),
+        refType: "sale",
+        refId: saleId,
+        occurredAt: new Date(),
+        note: `Sale ${sale.reference} share paid`,
+      },
+    });
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "payment.recorded",
+      entity: "payment",
+      entityId: saleId,
+      detail: `${share} to ${supplier.name} for ${sale.reference}`,
+    });
+  });
+
+  revalidatePath(`/sales/${saleId}`);
+  revalidatePath("/suppliers");
+  redirect(`/sales/${saleId}`);
+}
+
 export async function voidSaleAction(formData: FormData): Promise<void> {
   const session = await requireManager();
   const tenantId = session.tenant.id;

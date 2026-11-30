@@ -293,6 +293,7 @@ export async function applyTemplateAction(
         theme: template.theme,
         themeAccent: null,
         numberFormat: template.numberFormat ?? "full",
+        perSalePayments: template.perSalePayments ?? false,
       },
     });
 

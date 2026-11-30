@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatAmount, formatMoney, percentOf, toNumber } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { deleteDraftAction, voidSaleAction } from "@/actions/sales";
+import { deleteDraftAction, markSaleSharePaidAction, voidSaleAction } from "@/actions/sales";
 import {
   Alert,
   Badge,
@@ -58,6 +58,14 @@ export default async function SaleDetailPage({
     include: { supplier: true },
     orderBy: { createdAt: "asc" },
   });
+
+  const paidEntries = session.tenant.perSalePayments
+    ? await prisma.supplierLedgerEntry.findMany({
+        where: { tenantId, refType: "sale", refId: sale.id, type: "payment" },
+        select: { supplierId: true },
+      })
+    : [];
+  const paidSuppliers = new Set(paidEntries.map((e) => e.supplierId));
 
   const bySupplier = new Map<
     string,
@@ -188,21 +196,39 @@ export default async function SaleDetailPage({
               ) : (
                 <div className="space-y-2">
                   {[...bySupplier.entries()].map(([supplierId, row]) => (
-                    <Link
+                    <div
                       key={supplierId}
-                      href={`/suppliers/${supplierId}`}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 hover:border-line-strong"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2"
                     >
-                      <div className="min-w-0">
+                      <Link
+                        href={`/suppliers/${supplierId}`}
+                        className="min-w-0 flex-1 hover:underline"
+                      >
                         <p className="truncate text-xs font-medium text-ink">{row.name}</p>
                         <p className="text-[10px] text-faint">
                           {formatAmount(row.units)} units · {row.shareBps / 100}% share
                         </p>
+                      </Link>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="num text-xs text-warn">{formatMoney(row.share, currency)}</span>
+                        {session.tenant.perSalePayments && sale.status === "posted" ? (
+                          paidSuppliers.has(supplierId) ? (
+                            <Badge tone="success">Paid</Badge>
+                          ) : (
+                            <form action={markSaleSharePaidAction}>
+                              <input type="hidden" name="saleId" value={sale.id} />
+                              <input type="hidden" name="supplierId" value={supplierId} />
+                              <button
+                                type="submit"
+                                className="text-[10px] text-accent hover:underline"
+                              >
+                                Mark paid
+                              </button>
+                            </form>
+                          )
+                        ) : null}
                       </div>
-                      <span className="num shrink-0 text-xs text-warn">
-                        {formatMoney(row.share, currency)}
-                      </span>
-                    </Link>
+                    </div>
                   ))}
                   <div className="flex items-center justify-between border-t border-line pt-2 text-xs">
                     <span className="text-muted">Total credited</span>
