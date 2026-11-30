@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  activePlan,
+  canCreateWorkspace,
   canUse,
   entitlementsFor,
+  higherPlan,
   nextPlan,
   planLabel,
   PLAN_FEATURES,
   PLAN_LIMITS,
+  WORKSPACE_LIMITS,
+  workspaceLimit,
 } from "../src/lib/entitlements";
 
 describe("entitlements", () => {
@@ -34,5 +39,30 @@ describe("entitlements", () => {
   it("feature matrix matches plans", () => {
     expect(PLAN_FEATURES.basic.advancedReports).toBe(false);
     expect(PLAN_FEATURES.premium.advancedReports).toBe(true);
+  });
+
+  it("workspace limits are 1 / 3 / 6 and purchased slots add on top", () => {
+    expect(WORKSPACE_LIMITS).toEqual({ basic: 1, mid: 3, premium: 6 });
+    expect(workspaceLimit("premium")).toBe(6);
+    expect(workspaceLimit("premium", 2)).toBe(8);
+    expect(canCreateWorkspace("premium", 5)).toBe(true);
+    expect(canCreateWorkspace("premium", 6)).toBe(false);
+    expect(canCreateWorkspace("mid", 2)).toBe(true);
+    expect(canCreateWorkspace("mid", 3)).toBe(false);
+  });
+
+  it("the higher plan wins for invited collaborators", () => {
+    expect(higherPlan("basic", "premium")).toBe("premium");
+    expect(higherPlan("mid", "basic")).toBe("mid");
+    expect(higherPlan("premium", "mid")).toBe("premium");
+  });
+
+  it("an expired paid plan is treated as basic", () => {
+    const past = new Date(Date.now() - 60_000);
+    const future = new Date(Date.now() + 60_000);
+    expect(activePlan("premium", past)).toBe("basic");
+    expect(activePlan("mid", past)).toBe("basic");
+    expect(activePlan("premium", future)).toBe("premium");
+    expect(activePlan("basic", past)).toBe("basic");
   });
 });

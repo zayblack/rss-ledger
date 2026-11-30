@@ -41,7 +41,7 @@ export async function importResourcesAction(
 
   try {
     const count = await prisma.resource.count({ where: { tenantId, archived: false } });
-    requireLimit(session.tenant.plan, "resources", count + parsed.length - 1);
+    requireLimit(session.plan, "resources", count + parsed.length - 1);
   } catch (err) {
     if (err instanceof EntitlementError) return { error: err.message };
     throw err;

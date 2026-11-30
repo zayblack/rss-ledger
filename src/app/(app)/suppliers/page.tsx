@@ -72,7 +72,7 @@ export default async function SuppliersPage() {
             title="Your suppliers"
             subtitle={`${suppliers.length} total · ${formatMoney(totalOwed, currency)} outstanding`}
             action={
-              canUse(session.tenant.plan, "csvExport") ? (
+              canUse(session.plan, "csvExport") ? (
                 <CsvExportButton
                   filename="suppliers.csv"
                   headers={["Supplier", "Share %", "Units sold", "Earned", "Balance"]}

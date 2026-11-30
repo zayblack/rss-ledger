@@ -238,12 +238,12 @@ export async function updateThemeAction(
   const allowedThemes = ["light", "dark", "red", "orange", "yellow", "green", "blue", "indigo", "violet", "custom"];
   if (!allowedThemes.includes(theme)) return { error: "Unknown theme." };
 
-  if (!themeTierOk(session.tenant.plan, theme as any)) {
+  if (!themeTierOk(session.plan, theme as any)) {
     return { error: "This theme requires a higher plan." };
   }
 
   if (theme === "custom") {
-    if (session.tenant.plan !== "premium") return { error: "Custom themes require Premium." };
+    if (session.plan !== "premium") return { error: "Custom themes require Premium." };
     if (!customAccent || !/^#[0-9a-fA-F]{6}$/.test(customAccent)) {
       return { error: "Enter a valid hex color (e.g. #37d6a0)." };
     }
@@ -280,7 +280,7 @@ export async function applyTemplateAction(
   const template = templateById(templateId);
   if (!template) return { error: "Unknown template." };
 
-  if (!templatesForPlan(session.tenant.plan).some((t) => t.id === templateId)) {
+  if (!templatesForPlan(session.plan).some((t) => t.id === templateId)) {
     return { error: "This template requires a higher plan." };
   }
 
@@ -435,7 +435,7 @@ export async function importBackupAction(
   try {
     await prisma.$transaction(
       async (tx) => {
-        await restoreBackup(tx, tenantId, parsed.data);
+        await restoreBackup(tx, tenantId, parsed.data, session.plan);
         await logAudit(tx, {
           tenantId,
           userId: session.user.id,

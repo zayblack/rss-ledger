@@ -36,16 +36,25 @@ export default async function BillingPage({
   const session = await requireSession();
   const tenantId = session.tenant.id;
 
-  const [tenant, resourceCount, supplierCount] = await Promise.all([
+  const [tenant, account, resourceCount, supplierCount] = await Promise.all([
     prisma.tenant.findUnique({ where: { id: tenantId } }),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        subscriptionStatus: true,
+        subscriptionExpiresAt: true,
+        billingProvider: true,
+        billingCustomerId: true,
+      },
+    }),
     prisma.resource.count({ where: { tenantId, archived: false } }),
     prisma.supplier.count({ where: { tenantId, archived: false } }),
   ]);
 
-  if (!tenant) return null;
+  if (!tenant || !account) return null;
 
-  const ent = entitlementsFor(tenant.plan);
-  const next = nextPlan(tenant.plan);
+  const ent = entitlementsFor(session.accountPlan);
+  const next = nextPlan(session.accountPlan);
 
   const usage: { label: string; current: number; limit: number }[] = [
     { label: "Resources", current: resourceCount, limit: ent.limits.resources },
@@ -89,17 +98,17 @@ export default async function BillingPage({
         <Card>
           <CardHeader
             title="Current plan"
-            subtitle="Controls features and limits for this workspace."
-            action={<Badge tone="info">{planLabel(tenant.plan)}</Badge>}
+            subtitle="Controls features and limits for all your workspaces."
+            action={<Badge tone="info">{planLabel(session.accountPlan)}</Badge>}
           />
           <CardBody className="space-y-3 pt-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-ink">{planLabel(tenant.plan)} plan</p>
+                <p className="text-sm font-medium text-ink">{planLabel(session.accountPlan)} plan</p>
                 <p className="text-xs text-muted">
-                  Status: <span className="capitalize">{tenant.subscriptionStatus}</span>
-                  {tenant.subscriptionExpiresAt
-                    ? ` · renews ${tenant.subscriptionExpiresAt.toLocaleDateString()}`
+                  Status: <span className="capitalize">{account.subscriptionStatus}</span>
+                  {account.subscriptionExpiresAt
+                    ? ` · renews ${account.subscriptionExpiresAt.toLocaleDateString()}`
                     : ""}
                 </p>
               </div>
@@ -118,8 +127,8 @@ export default async function BillingPage({
             <div className="rounded-lg border border-line bg-canvas/50 p-3">
               <p className="text-[10px] uppercase tracking-wider text-faint">Provider</p>
               <p className="mt-1 text-xs text-muted">
-                {tenant.billingProvider
-                  ? `${tenant.billingProvider} · ${tenant.billingCustomerId ?? "—"}`
+                {account.billingProvider
+                  ? `${account.billingProvider} · ${account.billingCustomerId ?? "—"}`
                   : "No billing provider connected yet (Phase 2)."}
               </p>
             </div>
@@ -179,7 +188,7 @@ export default async function BillingPage({
           <div className="grid gap-3 md:grid-cols-3">
             {(["basic", "mid", "premium"] as const).map((p) => {
               const limits = PLAN_LIMITS[p];
-              const isCurrent = p === tenant.plan;
+              const isCurrent = p === session.accountPlan;
               return (
                 <div
                   key={p}

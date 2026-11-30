@@ -27,6 +27,14 @@ model User {
   extraWorkspaces Int      @default(0)
   createdAt       DateTime @default(now())
 
+  // Account-level plan. Every workspace owned by this user shares this tier.
+  plan                  String    @default("basic") // basic | mid | premium
+  subscriptionStatus    String    @default("active") // active | trialing | past_due | expired | canceled
+  subscriptionExpiresAt DateTime?
+  billingProvider       String? // paymongo | paddle | lemon
+  billingCustomerId     String?
+  billingSubscriptionId String?
+
   memberships     Membership[]
   sessions        Session[]
   invitesSent     Invite[]     @relation("InviteSender")
@@ -40,13 +48,7 @@ model Tenant {
   currency              String    @default("Credits")
   createdAt             DateTime  @default(now())
 
-  // Billing / entitlements
-  plan                  String    @default("basic") // basic | mid | premium
-  subscriptionStatus    String    @default("active") // active | trialing | past_due | canceled
-  subscriptionExpiresAt DateTime?
-  billingProvider       String? // paymongo | paddle | lemon
-  billingCustomerId     String?
-  billingSubscriptionId String?
+  // Usage counters stay per workspace; the plan itself lives on User.
   salesThisMonth        Int       @default(0)
   monthResetAt          DateTime?
 
@@ -360,11 +362,13 @@ model BillingEvent {
   id          String   @id
   type        String
   tenantId    String?
+  userId      String?
   payload     String?
   processedAt DateTime @default(now())
   createdAt   DateTime @default(now())
 
   @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
 }
 
 model Invite {

@@ -4,13 +4,18 @@ import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
+import { activePlan, higherPlan, type Plan } from "./entitlements";
 
 export const SESSION_COOKIE = "rl_session";
 const SESSION_DAYS = 30;
 
 export type SessionContext = {
   user: { id: string; email: string; name: string };
-  tenant: { id: string; name: string; currency: string; plan: string; theme: string; themeAccent: string | null; numberFormat: string; perSalePayments: boolean };
+  /** Effective tier for this session: own account or workspace owner's, whichever is higher. */
+  plan: Plan;
+  /** The user's own account tier — governs workspace creation and billing. */
+  accountPlan: Plan;
+  tenant: { id: string; name: string; currency: string; theme: string; themeAccent: string | null; numberFormat: string; perSalePayments: boolean };
   membership: { id: string; role: string };
   sessionId: string;
 };
@@ -85,21 +90,34 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
   const membership =
     (activeId ? memberships.find((m) => m.tenantId === activeId) : null) ?? memberships[0];
 
-  // Enforce subscription expiry: an expired paid plan reverts to basic.
-  let plan = membership.tenant.plan;
-  const expiresAt = membership.tenant.subscriptionExpiresAt;
-  if (expiresAt && expiresAt.getTime() < Date.now() && plan !== "basic") {
-    await prisma.tenant
+  // Enforce subscription expiry once, at the account level.
+  const rawPlan = session.user.plan;
+  const expiresAt = session.user.subscriptionExpiresAt;
+  if (rawPlan !== "basic" && expiresAt && expiresAt.getTime() < Date.now()) {
+    await prisma.user
       .updateMany({
         where: {
-          id: membership.tenant.id,
+          id: session.user.id,
           subscriptionExpiresAt: { lt: new Date() },
           plan: { not: "basic" },
         },
         data: { plan: "basic", subscriptionStatus: "expired" },
       })
       .catch(() => undefined);
-    plan = "basic";
+  }
+  const accountPlan = activePlan(rawPlan, expiresAt);
+
+  // A collaborator in someone else's workspace keeps that workspace's tier.
+  // Their own workspaces always resolve to their own account plan.
+  let plan = accountPlan;
+  if (membership.role !== "owner") {
+    const owner = await prisma.membership.findFirst({
+      where: { tenantId: membership.tenantId, role: "owner" },
+      select: { user: { select: { plan: true, subscriptionExpiresAt: true } } },
+    });
+    if (owner) {
+      plan = higherPlan(accountPlan, activePlan(owner.user.plan, owner.user.subscriptionExpiresAt));
+    }
   }
 
   return {
@@ -108,11 +126,12 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
       email: session.user.email,
       name: session.user.name,
     },
+    plan,
+    accountPlan,
     tenant: {
       id: membership.tenant.id,
       name: membership.tenant.name,
       currency: membership.tenant.currency,
-      plan,
       theme: membership.tenant.theme,
       themeAccent: membership.tenant.themeAccent,
       numberFormat: membership.tenant.numberFormat,

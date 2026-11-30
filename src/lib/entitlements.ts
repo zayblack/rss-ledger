@@ -17,6 +17,25 @@ export function isPlan(value: string): value is Plan {
   return PLANS.includes(value as Plan);
 }
 
+export function planRank(plan: string): number {
+  return PLANS.indexOf(entitlementsFor(plan).plan);
+}
+
+/**
+ * The higher of two plans. Used so an invited collaborator keeps the tier of
+ * the workspace they are working in, even if their own account is basic.
+ */
+export function higherPlan(a: string, b: string): Plan {
+  return planRank(a) >= planRank(b) ? entitlementsFor(a).plan : entitlementsFor(b).plan;
+}
+
+/** A paid plan past its expiry is treated as basic. */
+export function activePlan(plan: string, expiresAt?: Date | null): Plan {
+  const safe = entitlementsFor(plan).plan;
+  if (safe !== "basic" && expiresAt && expiresAt.getTime() < Date.now()) return "basic";
+  return safe;
+}
+
 export type Feature = "advancedReports" | "csvExport" | "lowStockAlerts";
 
 export type LimitKey = "resources" | "suppliers" | "salesPerMonth";

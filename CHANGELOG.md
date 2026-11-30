@@ -119,10 +119,20 @@ refer to commit dates (2026).
 
 ---
 
-## Unreleased — Docker deployment hardening
+## Unreleased
 
-Changes in the working tree, not yet committed at the time this changelog was written:
+### Account-level plans (2026-11-30)
+- Plan and subscription fields moved from `Tenant` to `User`: every workspace owned by an
+  account now shares one tier. Mid accounts get 3 mid workspaces; premium accounts get 6
+  premium workspaces (existing workspaces backfilled by migration).
+- New workspaces inherit the account plan instead of always being created as `basic`.
+- Upgrade webhook and expiry now apply to the account; checkout metadata carries `userId`
+  (with an owner fallback for older checkouts).
+- Invited collaborators keep the higher of their own plan and the workspace owner's plan.
+- Settings and billing pages now present one account-level plan; added tests for workspace
+  limits, plan precedence and expiry.
 
+### Docker deployment hardening (2026-11-30)
 - `Dockerfile`: create `/app/data` with correct ownership for the SQLite database.
 - `docker-compose.yml`: container name, configurable host port, `env_file`, `NODE_ENV`,
   DB path moved to `/app/data/dev.db`, named `data` volume, `restart: unless-stopped`,

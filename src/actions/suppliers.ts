@@ -34,7 +34,7 @@ export async function createSupplierAction(
   // Entitlement: supplier cap.
   try {
     const count = await prisma.supplier.count({ where: { tenantId, archived: false } });
-    requireLimit(session.tenant.plan, "suppliers", count);
+    requireLimit(session.plan, "suppliers", count);
   } catch (err) {
     if (err instanceof EntitlementError) return { error: err.message };
     throw err;

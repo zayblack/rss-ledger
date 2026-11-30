@@ -212,12 +212,8 @@ export async function restoreBackup(
   tx: Prisma.TransactionClient,
   tenantId: string,
   backup: Backup,
+  plan: string,
 ): Promise<void> {
-  const currentTenant = await tx.tenant.findUnique({
-    where: { id: tenantId },
-    select: { plan: true },
-  });
-
   // Clear the tenant's business data. Order matters for foreign keys.
   await tx.lotConsumption.deleteMany({ where: { sale: { tenantId } } });
   await tx.trip.deleteMany({ where: { sale: { tenantId } } });
@@ -468,7 +464,6 @@ export async function restoreBackup(
     if (meta.perSalePayments !== undefined) tenantData.perSalePayments = meta.perSalePayments;
 
     // Never restore a theme the current plan cannot use.
-    const plan = currentTenant?.plan ?? "basic";
     if (meta.theme && meta.theme !== "custom" && themeTierOk(plan, meta.theme as ThemeId)) {
       tenantData.theme = meta.theme;
     }

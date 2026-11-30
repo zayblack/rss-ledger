@@ -40,7 +40,7 @@ export async function createWorkspaceAction(
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { extraWorkspaces: true, memberships: { select: { tenantId: true } } },
+    select: { extraWorkspaces: true },
   });
   if (!user) return { error: "User not found." };
 
@@ -48,21 +48,14 @@ export async function createWorkspaceAction(
     where: { userId, role: "owner" },
   });
 
-  // Plan comes from the user's primary (first) tenant.
-  const primaryMembership = await prisma.membership.findFirst({
-    where: { userId, role: "owner" },
-    orderBy: { createdAt: "asc" },
-    include: { tenant: true },
-  });
-  const plan = primaryMembership?.tenant.plan ?? "basic";
-
-  if (!canCreateWorkspace(plan, ownedCount, user.extraWorkspaces)) {
+  // The plan is account-level, so every workspace inherits the same tier.
+  if (!canCreateWorkspace(session.accountPlan, ownedCount, user.extraWorkspaces)) {
     return { error: "You've reached your workspace limit. Upgrade your plan or buy more." };
   }
 
   const tenant = await prisma.$transaction(async (tx) => {
     const t = await tx.tenant.create({
-      data: { name, currency, plan: "basic" },
+      data: { name, currency },
     });
     await tx.membership.create({
       data: { userId, tenantId: t.id, role: "owner" },

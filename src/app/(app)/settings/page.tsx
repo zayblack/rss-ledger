@@ -4,7 +4,7 @@ import { switchWorkspaceAction } from "@/actions/workspaces";
 import { prisma } from "@/lib/db";
 import { toNumber } from "@/lib/money";
 import { Alert, Card, CardBody, CardHeader, PageHeader, buttonClass } from "@/components/ui";
-import { canCreateWorkspace, workspaceLimit } from "@/lib/entitlements";
+import { canCreateWorkspace, planLabel, workspaceLimit } from "@/lib/entitlements";
 import {
   LevelsEditor,
   BackupRestoreForm,
@@ -53,13 +53,13 @@ export default async function SettingsPage({
   ]);
 
   const ownedCount = memberships.length;
-  const primaryPlan = memberships[0]?.tenant.plan ?? session.tenant.plan;
+  const accountPlan = session.accountPlan;
   const extra = (await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { extraWorkspaces: true },
   }))?.extraWorkspaces ?? 0;
-  const limit = workspaceLimit(primaryPlan, extra);
-  const canCreate = canCreateWorkspace(primaryPlan, ownedCount, extra);
+  const limit = workspaceLimit(accountPlan, extra);
+  const canCreate = canCreateWorkspace(accountPlan, ownedCount, extra);
 
   return (
     <>
@@ -128,7 +128,7 @@ export default async function SettingsPage({
             <CardHeader title="Appearance" subtitle="Color theme for this workspace." />
             <CardBody className="pt-3">
               <ThemeForm
-                plan={session.tenant.plan}
+                plan={session.plan}
                 currentTheme={session.tenant.theme}
                 currentAccent={session.tenant.themeAccent}
               />
@@ -141,7 +141,7 @@ export default async function SettingsPage({
         <Card>
           <CardHeader title="Workspace templates" subtitle="Starter setups by plan." />
           <CardBody className="pt-3">
-            <TemplatePicker plan={session.tenant.plan} />
+            <TemplatePicker plan={session.plan} />
           </CardBody>
         </Card>
       ) : null}
@@ -150,7 +150,7 @@ export default async function SettingsPage({
         <Card>
           <CardHeader
             title="Workspaces"
-            subtitle={`${ownedCount} of ${limit} used${extra > 0 ? ` (${extra} purchased)` : ""}.`}
+            subtitle={`${planLabel(accountPlan)} plan · ${ownedCount} of ${limit} used${extra > 0 ? ` (${extra} purchased)` : ""}.`}
           />
           <CardBody className="space-y-4 pt-3">
             <div className="space-y-2">
@@ -162,7 +162,7 @@ export default async function SettingsPage({
                   <div>
                     <p className="font-medium text-ink">{m.tenant.name}</p>
                     <p className="text-[10px] text-faint">
-                      {m.tenant.plan} · {m.role}
+                      {m.role}
                       {m.tenantId === session.tenant.id ? " · active" : ""}
                     </p>
                   </div>

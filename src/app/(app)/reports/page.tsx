@@ -49,7 +49,7 @@ export default async function ReportsPage({
   if (from) saleWhere.soldAt = { gte: from };
   if (customer) saleWhere.customerName = { contains: customer };
 
-  if (!canUse(session.tenant.plan, "advancedReports")) {
+  if (!canUse(session.plan, "advancedReports")) {
     return (
       <>
         <PageHeader title="Advanced reports" description="Profit by resource, supplier, and level." />

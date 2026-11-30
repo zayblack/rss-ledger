@@ -16,9 +16,13 @@ export async function createCheckoutAction(formData: FormData): Promise<void> {
 
   let checkoutUrl: string;
   try {
-    const checkout = await createPaymongoCheckoutSession({ tenantId, plan });
-    await prisma.tenant.update({
-      where: { id: tenantId },
+    const checkout = await createPaymongoCheckoutSession({
+      userId: session.user.id,
+      tenantId,
+      plan,
+    });
+    await prisma.user.update({
+      where: { id: session.user.id },
       data: { billingProvider: "paymongo", billingSubscriptionId: checkout.id },
     });
     checkoutUrl = checkout.checkoutUrl;

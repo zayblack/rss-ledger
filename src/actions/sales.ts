@@ -102,7 +102,7 @@ export async function createSaleAction(
           // concurrent posts cannot both claim the last slot.
           const tenant = await tx.tenant.findUnique({
             where: { id: tenantId },
-            select: { plan: true, salesThisMonth: true, monthResetAt: true },
+            select: { salesThisMonth: true, monthResetAt: true },
           });
           if (!tenant) throw new ActionError("Workspace not found.");
 
@@ -116,7 +116,7 @@ export async function createSaleAction(
             data: { salesThisMonth: 0, monthResetAt: nextMonth },
           });
 
-          const entitlement = entitlementsFor(tenant.plan);
+          const entitlement = entitlementsFor(session.plan);
           const limit = entitlement.limits.salesPerMonth;
           const meter = await tx.tenant.updateMany({
             where: {
@@ -340,7 +340,7 @@ export async function createSaleAction(
           const remainingMap = new Map(
             remainingRows.map((row) => [row.resourceId, toNumber(row._sum.quantityRemaining)]),
           );
-          const lowStockAlerts = canUse(session.tenant.plan, "lowStockAlerts");
+          const lowStockAlerts = canUse(session.plan, "lowStockAlerts");
           for (const resource of resourceMap.values()) {
             const remaining = remainingMap.get(resource.id) ?? 0;
             const threshold = toNumber(resource.lowStockThreshold);

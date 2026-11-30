@@ -7,12 +7,14 @@ import { PLAN_PRICES, verifyPaymongoSignature, type PaidPlan } from "@/lib/billi
 export const runtime = "nodejs";
 
 type PaymongoAttributes = {
-  metadata?: { tenantId?: string; plan?: string } | null;
+  metadata?: { userId?: string; tenantId?: string; plan?: string } | null;
   status?: string;
   amount?: number;
   currency?: string;
   line_items?: Array<{ amount?: number; currency?: string; quantity?: number }> | null;
-  payment_intent?: { attributes?: { metadata?: { tenantId?: string; plan?: string } | null } } | null;
+  payment_intent?: {
+    attributes?: { metadata?: { userId?: string; tenantId?: string; plan?: string } | null };
+  } | null;
 };
 
 type PaymongoEvent = {
@@ -95,6 +97,8 @@ export async function POST(request: Request) {
   const attributes = payload?.attributes;
   const metadata = metadataFor(attributes);
   const tenantId = metadata?.tenantId;
+  // Older checkouts only carried tenantId; resolve their owner below.
+  const userId = metadata?.userId;
   const plan = metadata?.plan;
   const eventId =
     event.data?.id ??
@@ -108,13 +112,26 @@ export async function POST(request: Request) {
             id: eventId,
             type,
             tenantId: tenantId ?? null,
+            userId: userId ?? null,
             payload: rawBody.slice(0, 20_000),
           },
         });
 
+        // Billing is account-level. Resolve the account from metadata, or from
+        // the tenant's owner for checkouts created before this change.
+        let accountUserId = userId ?? null;
+        if (!accountUserId && tenantId) {
+          const owner = await tx.membership.findFirst({
+            where: { tenantId, role: "owner" },
+            select: { userId: true },
+            orderBy: { createdAt: "asc" },
+          });
+          accountUserId = owner?.userId ?? null;
+        }
+
         if (
           type === "checkout_session.payment.paid" &&
-          tenantId &&
+          accountUserId &&
           (plan === "mid" || plan === "premium")
         ) {
           const amountCheck = paidAmountMatches(attributes, plan);
@@ -123,24 +140,24 @@ export async function POST(request: Request) {
             return;
           }
 
-          const tenant = await tx.tenant.findUnique({
-            where: { id: tenantId },
+          const account = await tx.user.findUnique({
+            where: { id: accountUserId },
             select: { subscriptionExpiresAt: true },
           });
-          if (!tenant) {
-            console.warn("PayMongo webhook for unknown tenant:", tenantId);
+          if (!account) {
+            console.warn("PayMongo webhook for unknown user:", accountUserId);
             return;
           }
 
           const now = new Date();
           const base =
-            tenant.subscriptionExpiresAt && tenant.subscriptionExpiresAt.getTime() > now.getTime()
-              ? tenant.subscriptionExpiresAt
+            account.subscriptionExpiresAt && account.subscriptionExpiresAt.getTime() > now.getTime()
+              ? account.subscriptionExpiresAt
               : now;
           const expiresAt = new Date(base.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-          await tx.tenant.update({
-            where: { id: tenantId },
+          await tx.user.update({
+            where: { id: accountUserId },
             data: {
               plan,
               subscriptionStatus: "active",
@@ -151,9 +168,9 @@ export async function POST(request: Request) {
           });
         }
 
-        if (type === "payment.failed" && tenantId) {
-          await tx.tenant.updateMany({
-            where: { id: tenantId },
+        if (type === "payment.failed" && accountUserId) {
+          await tx.user.updateMany({
+            where: { id: accountUserId },
             data: { subscriptionStatus: "past_due" },
           });
         }

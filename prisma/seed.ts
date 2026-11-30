@@ -41,6 +41,8 @@ async function main() {
         email: OWNER_EMAIL,
         name: "Workspace Owner",
         passwordHash,
+        plan: SEED_PLAN,
+        subscriptionStatus: "active",
       },
     });
 
@@ -48,8 +50,6 @@ async function main() {
       data: {
         name: "My Trading Post",
         currency: "Credits",
-        plan: SEED_PLAN,
-        subscriptionStatus: "active",
       },
     });
 

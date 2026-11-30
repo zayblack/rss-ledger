@@ -105,6 +105,11 @@ password once. Sign in and change it in Settings → Security.
   `requireSession` / `requireOwner` enforce access.
 - Each invited seller becomes the owner of their own workspace and can in turn
   invite others.
+- The **plan is account-level**: all workspaces owned by an account share the same
+  tier. Basic allows 1 workspace, Mid allows 3, and Premium allows 6; purchased
+  slots add on top. Upgrading or expiring applies to the whole account.
+- Invited collaborators (manager/seller) keep the higher of their own plan and the
+  workspace owner's plan, so joining a premium workspace never downgrades them.
 
 ## Productization notes
 

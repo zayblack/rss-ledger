@@ -57,6 +57,7 @@ export type CheckoutSession = {
 };
 
 export async function createPaymongoCheckoutSession(params: {
+  userId: string;
   tenantId: string;
   plan: PaidPlan;
 }): Promise<CheckoutSession> {
@@ -83,6 +84,8 @@ export async function createPaymongoCheckoutSession(params: {
           cancel_url: `${appBaseUrl()}/settings/billing?canceled=1`,
           description: price.description,
           metadata: {
+            // Billing is account-level: the upgrade applies to every workspace.
+            userId: params.userId,
             tenantId: params.tenantId,
             plan: params.plan,
           },
