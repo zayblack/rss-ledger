@@ -145,6 +145,13 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### RoK template improvements (2026-11-30)
+
+- RoK now uses the full 1–20 trading-post ladder from the starter table, including
+  level 17 (2,000,000 cap / 470,000 tax), with a note on every level.
+- Applying any template now sets resource `sortOrder` and copies level notes.
+- RoK description documents compact numbers, per-sale share payments and sample prices.
+
 ### Landing page copy (2026-11-30)
 
 - Landing headline is now "Every Unit. Every Payout. Every Transaction." on desktop and

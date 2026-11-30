@@ -310,7 +310,7 @@ export async function applyTemplateAction(
     await tx.tradingPostLevel.deleteMany({ where: { tenantId } });
     await tx.resource.deleteMany({ where: { tenantId } });
 
-    for (const r of template.resources) {
+    for (const [index, r] of template.resources.entries()) {
       await tx.resource.create({
         data: {
           tenantId,
@@ -318,6 +318,7 @@ export async function applyTemplateAction(
           unitLabel: r.unitLabel,
           unitPrice: r.unitPrice,
           lowStockThreshold: r.lowStockThreshold,
+          sortOrder: index,
         },
       });
     }
@@ -330,6 +331,7 @@ export async function applyTemplateAction(
           taxRateBps: l.taxRateBps,
           flatFee: l.flatFee,
           minTax: l.minTax,
+          notes: l.notes ?? null,
         },
       });
     }

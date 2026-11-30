@@ -1,4 +1,5 @@
 import type { ThemeId } from "./themes";
+import { DEFAULT_LEVELS } from "./defaults";
 
 export type TemplateResource = {
   name: string;
@@ -13,6 +14,7 @@ export type TemplateLevel = {
   taxRateBps: number;
   flatFee: number;
   minTax: number;
+  notes?: string;
 };
 
 export type WorkspaceTemplate = {
@@ -92,7 +94,8 @@ export const TEMPLATES: WorkspaceTemplate[] = [
   {
     id: "rok",
     name: "RoK",
-    description: "Rise of Kingdoms — Food, Wood, Stone, Gold with compact numbers.",
+    description:
+      "Rise of Kingdoms — Food, Wood, Stone, Gold, the full 1–20 trading-post ladder, compact numbers and per-sale share payments. Prices and thresholds are samples; adjust them in Settings.",
     tier: "mid",
     currency: "Credits",
     theme: "orange",
@@ -104,14 +107,13 @@ export const TEMPLATES: WorkspaceTemplate[] = [
       { name: "Stone", unitLabel: "units", unitPrice: 12000, lowStockThreshold: 500000 },
       { name: "Gold", unitLabel: "units", unitPrice: 32000, lowStockThreshold: 100000 },
     ],
-    levels: [
-      { level: 1, maxCargoValue: 100000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-      { level: 2, maxCargoValue: 150000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-      { level: 3, maxCargoValue: 220000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-      { level: 5, maxCargoValue: 400000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-      { level: 10, maxCargoValue: 1150000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-      { level: 20, maxCargoValue: 2500000, taxRateBps: 2350, flatFee: 0, minTax: 0 },
-    ],
+    levels: DEFAULT_LEVELS.map((level) => ({
+      ...level,
+      notes:
+        level.level === 17
+          ? "Brief example — 2,000,000 cap, 470,000 tax at 23.5%."
+          : `Cap ${level.maxCargoValue.toLocaleString("en-US")} · 23.5% tax.`,
+    })),
   },
 ];
 
