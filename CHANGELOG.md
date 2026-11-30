@@ -132,6 +132,10 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### Subscription test CLI (2026-11-30)
+- Added `npm run user:set-status -- <email> <active|past_due|canceled|expired>` for
+  toggling read-only mode locally, documented alongside `user:set-plan`.
+
 ### Workspace limits and lapsed-subscription read-only mode (2026-11-30)
 - Workspaces beyond the account limit are locked: the oldest owned workspaces stay usable,
   locked ones show an upgrade hint and cannot be switched to. Collaborators are unaffected.

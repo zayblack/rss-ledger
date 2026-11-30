@@ -24,7 +24,8 @@
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
     "user:reset-password": "tsx scripts/reset-password.ts",
-    "user:set-plan": "tsx scripts/set-plan.ts"
+    "user:set-plan": "tsx scripts/set-plan.ts",
+    "user:set-status": "tsx scripts/set-status.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

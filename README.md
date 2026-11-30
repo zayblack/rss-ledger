@@ -50,6 +50,7 @@ data** button on an empty workspace.
 | `npm run db:studio` | Open Prisma Studio |
 | `npm run user:reset-password` | Generate a new password for an account (CLI) |
 | `npm run user:set-plan` | Set an account's plan locally for testing (CLI) |
+| `npm run user:set-status` | Set subscription status locally to test read-only mode (CLI) |
 
 ## Testing plans locally
 
@@ -67,6 +68,14 @@ database on a specific tier:
 
 ```bash
 SEED_PLAN=mid npm run db:reset
+```
+
+To simulate a lapsed subscription (read-only mode):
+
+```bash
+npm run user:set-plan -- owner@example.com mid
+npm run user:set-status -- owner@example.com past_due
+npm run user:set-status -- owner@example.com active   # restore write access
 ```
 
 `SEED_PLAN` accepts `basic`, `mid`, or `premium` (default: `premium` locally, `basic`
