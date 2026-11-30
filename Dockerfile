@@ -14,7 +14,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
+RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001 && mkdir -p /app/data && chown nextjs:nodejs /app/data
 
 # Install production dependencies only. `prisma` lives in dependencies because
 # the entrypoint runs `prisma migrate deploy` at startup.
