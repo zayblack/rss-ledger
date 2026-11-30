@@ -29,20 +29,28 @@ const FILTERS = [
 export default async function SalesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const session = await requireSession();
   const tenantId = session.tenant.id;
   const currency = session.tenant.currency;
-  const { status } = await searchParams;
+  const { status, page: pageParam } = await searchParams;
 
   const active = FILTERS.some((filter) => filter.key === status) ? status! : "all";
+  const pageSize = 50;
+  const page = Math.max(1, Number(pageParam) || 1);
+  const where = { tenantId, ...(active === "all" ? {} : { status: active }) };
 
-  const sales = await prisma.sale.findMany({
-    where: { tenantId, ...(active === "all" ? {} : { status: active }) },
-    orderBy: [{ soldAt: "desc" }, { createdAt: "desc" }],
-    take: 200,
-  });
+  const [sales, total] = await Promise.all([
+    prisma.sale.findMany({
+      where,
+      orderBy: [{ soldAt: "desc" }, { createdAt: "desc" }],
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+    }),
+    prisma.sale.count({ where }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const posted = sales.filter((sale) => sale.status === "posted");
   const netTotal = posted.reduce((sum, sale) => sum + toNumber(sale.netTotal), 0);
@@ -159,6 +167,31 @@ export default async function SalesPage({
             </tbody>
           </Table>
         )}
+        {total > pageSize ? (
+          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-muted">
+            <span>
+              Page {page} of {totalPages} · {total} sales
+            </span>
+            <div className="flex gap-2">
+              {page > 1 ? (
+                <Link
+                  href={`/sales?${new URLSearchParams({ ...(active !== "all" ? { status: active } : {}), page: String(page - 1) }).toString()}`}
+                  className={buttonClass("secondary", "sm")}
+                >
+                  Previous
+                </Link>
+              ) : null}
+              {page < totalPages ? (
+                <Link
+                  href={`/sales?${new URLSearchParams({ ...(active !== "all" ? { status: active } : {}), page: String(page + 1) }).toString()}`}
+                  className={buttonClass("secondary", "sm")}
+                >
+                  Next
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </Card>
     </>
   );

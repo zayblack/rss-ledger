@@ -113,6 +113,7 @@ export default async function NewSalePage() {
           }))}
           lotsByResource={lotsByResource}
           currency={session.tenant.currency}
+          numberFormat={session.tenant.numberFormat === "compact" ? "compact" : "full"}
           today={todayInput()}
         />
       )}

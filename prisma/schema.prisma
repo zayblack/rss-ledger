@@ -55,6 +55,9 @@ model Tenant {
   theme                 String    @default("dark") // light | dark | red | orange | ... | custom
   themeAccent           String? // hex color for premium custom theme
 
+  // Display
+  numberFormat          String    @default("full") // full | compact (e.g. 2M, 470K)
+
   memberships Membership[]
   resources   Resource[]
   suppliers   Supplier[]

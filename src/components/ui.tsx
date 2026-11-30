@@ -4,6 +4,31 @@ export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
+/* ---------------------------------- Money --------------------------------- */
+
+import { formatMoney as formatMoneyHelper, getNumberFormat } from "@/lib/money";
+
+export function Money({
+  value,
+  currency,
+  format,
+  className,
+}: {
+  value: number | bigint;
+  currency?: string;
+  format?: "full" | "compact";
+  className?: string;
+}) {
+  const resolved = format ?? getNumberFormat();
+  const exact = formatMoneyHelper(value, currency, "full");
+  const shown = formatMoneyHelper(value, currency, resolved);
+  return (
+    <span className={className} title={exact}>
+      {shown}
+    </span>
+  );
+}
+
 /* ---------------------------------- Button --------------------------------- */
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle";

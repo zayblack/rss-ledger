@@ -48,6 +48,11 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   const ip = await clientIp();
   const keys = ip ? [emailKey, `ip:${ip}`] : [emailKey];
 
+  // Opportunistic cleanup of stale attempt rows.
+  await prisma.loginAttempt
+    .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - RATE_WINDOW_MS) } } })
+    .catch(() => undefined);
+
   const attempts = await Promise.all(keys.map((key) => countRecentAttempts(key)));
   const emailAttempts = attempts[0] ?? 0;
   const ipAttempts = keys.length > 1 ? attempts[1] ?? 0 : 0;

@@ -12,7 +12,7 @@ import {
 } from "@/actions/settings";
 import { THEMES, themeTierOk } from "@/lib/themes";
 import { TEMPLATES, templatesForPlan } from "@/lib/templates";
-import { applyTemplateAction, resetWorkspaceAction } from "@/actions/settings";
+import { applyTemplateAction, importBackupAction, resetWorkspaceAction } from "@/actions/settings";
 import { createWorkspaceAction } from "@/actions/workspaces";
 import {
   Alert,
@@ -180,7 +180,46 @@ export function WorkspaceCreateForm() {
   );
 }
 
-export function WorkspaceForm({ name, currency }: { name: string; currency: string }) {
+export function BackupRestoreForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    importBackupAction,
+    {},
+  );
+  return (
+    <div className="space-y-3">
+      {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <p className="text-xs text-muted">
+        Download a full JSON backup from{" "}
+        <a href="/api/backup" className="text-accent hover:underline">
+          /api/backup
+        </a>
+        . To restore, upload a backup file and type <span className="font-mono text-ink">RESTORE</span>.
+      </p>
+      <form action={action} className="space-y-3">
+        <Field label="Backup file">
+          <Input name="file" type="file" accept="application/json" required />
+        </Field>
+        <Field label="Confirmation">
+          <Input name="confirm" placeholder="RESTORE" />
+        </Field>
+        <Button type="submit" variant="secondary" className="w-full" disabled={pending}>
+          {pending ? "Restoring…" : "Restore backup"}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+export function WorkspaceForm({
+  name,
+  currency,
+  numberFormat,
+}: {
+  name: string;
+  currency: string;
+  numberFormat: string;
+}) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     updateWorkspaceAction,
     {},
@@ -196,6 +235,13 @@ export function WorkspaceForm({ name, currency }: { name: string; currency: stri
       </Field>
       <Field label="Currency label" hint="Shown next to every amount, e.g. Credits or Gold.">
         <Input name="currency" defaultValue={currency} required maxLength={20} />
+      </Field>
+
+      <Field label="Number format" hint="Compact shows 2.5M / 470K.">
+        <Select name="numberFormat" defaultValue={numberFormat}>
+          <option value="full">Full (2,500,000)</option>
+          <option value="compact">Compact (2.5M)</option>
+        </Select>
       </Field>
 
       <Button type="submit" variant="secondary" className="w-full" disabled={pending}>

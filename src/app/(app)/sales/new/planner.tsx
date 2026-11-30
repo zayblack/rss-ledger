@@ -56,8 +56,8 @@ function toInt(value: string): number {
   return Number.isSafeInteger(parsed) ? parsed : 0;
 }
 
-function money(value: number, currency: string) {
-  return formatMoney(value, currency);
+function money(value: number, currency: string, format?: "full" | "compact") {
+  return formatMoney(value, currency, format ?? "full");
 }
 
 export function Planner({
@@ -65,12 +65,14 @@ export function Planner({
   levels,
   lotsByResource,
   currency,
+  numberFormat,
   today,
 }: {
   resources: ResourceOption[];
   levels: LevelOption[];
   lotsByResource: Record<string, LotOption[]>;
   currency: string;
+  numberFormat?: "full" | "compact";
   today: string;
 }) {
   const router = useRouter();
@@ -299,7 +301,7 @@ export function Planner({
                     </Field>
                     <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:block sm:text-right">
                       <span className="text-[10px] uppercase tracking-wider text-faint">Line</span>
-                      <p className="num text-sm text-ink">{formatMoney(total, currency)}</p>
+                      <p className="num text-sm text-ink">{formatMoney(total, currency, numberFormat ?? "full")}</p>
                     </div>
                   </div>
                 );
@@ -351,6 +353,7 @@ export function Planner({
                         levelRule.minTax,
                       ) + levelRule.flatFee,
                       currency,
+                      numberFormat ?? "full",
                     )}
                   </p>
                 </div>
@@ -369,7 +372,7 @@ export function Planner({
               Sale preview
             </p>
             <p className="num mt-1 text-2xl font-semibold text-ink">
-              {plan ? money(net, currency) : "—"}
+              {plan ? money(net, currency, numberFormat ?? "full") : "—"}
             </p>
             <p className="mt-0.5 text-xs text-muted">
               {plan
@@ -379,14 +382,14 @@ export function Planner({
           </div>
 
           <CardBody className="space-y-3 pt-4">
-            <SummaryRow label="Gross cargo value" value={money(gross, currency)} />
-            <SummaryRow label="Transport tax" value={money(tax, currency)} tone="warn" />
+            <SummaryRow label="Gross cargo value" value={money(gross, currency, numberFormat ?? "full")} />
+            <SummaryRow label="Transport tax" value={money(tax, currency, numberFormat ?? "full")} tone="warn" />
             <div className="h-px bg-line" />
-            <SummaryRow label="Net to you" value={money(net, currency)} strong />
-            <SummaryRow label="Supplier share" value={money(shareTotal, currency)} />
+            <SummaryRow label="Net to you" value={money(net, currency, numberFormat ?? "full")} strong />
+            <SummaryRow label="Supplier share" value={money(shareTotal, currency, numberFormat ?? "full")} />
             <SummaryRow
               label="Your profit"
-              value={money(profit, currency)}
+              value={money(profit, currency, numberFormat ?? "full")}
               tone={profit < 0 ? "danger" : "accent"}
               strong
             />
@@ -417,7 +420,7 @@ export function Planner({
                   {shareRows.map((row) => (
                     <div key={row.supplierId} className="flex items-center justify-between text-xs">
                       <span className="truncate text-muted">{row.supplierName}</span>
-                      <span className="num text-ink">{formatMoney(row.amount, currency)}</span>
+                      <span className="num text-ink">{formatMoney(row.amount, currency, numberFormat ?? "full")}</span>
                     </div>
                   ))}
                 </div>
@@ -486,7 +489,7 @@ export function Planner({
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[10px] text-faint">
                       <span>{fill.toFixed(0)}% full</span>
-                      <span className="num">tax {formatMoney(trip.tax, currency)}</span>
+                      <span className="num">tax {formatMoney(trip.tax, currency, numberFormat ?? "full")}</span>
                     </div>
                   </div>
                 );

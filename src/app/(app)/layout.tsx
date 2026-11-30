@@ -3,10 +3,12 @@ import { prisma } from "@/lib/db";
 import { Shell } from "@/components/shell";
 import { DisplayModeReporter } from "@/components/display-mode-reporter";
 import { unreadCount } from "@/lib/notifications";
+import { setNumberFormat } from "@/lib/money-server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   const unread = await unreadCount(session.tenant.id, session.user.id);
+  setNumberFormat(session.tenant.numberFormat);
 
   // All workspaces this user belongs to (for the switcher).
   const memberships = await prisma.membership.findMany({

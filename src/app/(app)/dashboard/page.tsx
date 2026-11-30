@@ -24,6 +24,7 @@ import {
   CardBody,
   CardHeader,
   EmptyState,
+  Money,
   PageHeader,
   ProgressBar,
   Stat,
@@ -192,19 +193,19 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Net revenue · 30d"
-          value={formatMoney(net, currency)}
+          value={<Money value={net} currency={currency} />}
           sub={`Gross ${formatAmount(gross)} · profit ${formatAmount(profit)}`}
           tone="accent"
         />
         <Stat
           label="Transport tax · 30d"
-          value={formatMoney(tax, currency)}
+          value={<Money value={tax} currency={currency} />}
           sub={gross > 0 ? `${effectiveTaxRate.toFixed(1)}% of gross` : "No sales yet"}
           tone="warn"
         />
         <Stat
           label="Owed to suppliers"
-          value={formatMoney(totalOwed, currency)}
+          value={<Money value={totalOwed} currency={currency} />}
           sub={
             balances.length === 0
               ? "Nothing outstanding"
@@ -213,7 +214,7 @@ export default async function DashboardPage() {
         />
         <Stat
           label="Stock on hand"
-          value={formatMoney(stockValue, currency)}
+          value={<Money value={stockValue} currency={currency} />}
           sub={`${formatAmount(totalUnits)} units across ${resources.length} resources`}
         />
       </div>

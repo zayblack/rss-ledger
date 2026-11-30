@@ -17,15 +17,28 @@ import {
 
 export const metadata = { title: "Notifications" };
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const session = await requireSession();
   const tenantId = session.tenant.id;
+  const { page: pageParam } = await searchParams;
+  const pageSize = 50;
+  const page = Math.max(1, Number(pageParam) || 1);
+  const where = { tenantId, OR: [{ userId: session.user.id }, { userId: null }] };
 
-  const notifications = await prisma.notification.findMany({
-    where: { tenantId, OR: [{ userId: session.user.id }, { userId: null }] },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const [notifications, total] = await Promise.all([
+    prisma.notification.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+    }),
+    prisma.notification.count({ where }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const unread = notifications.filter((n) => !n.readAt).length;
 
@@ -81,6 +94,25 @@ export default async function NotificationsPage() {
               </div>
             ))}
           </div>
+           {total > pageSize ? (
+             <div className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-muted">
+               <span>
+                 Page {page} of {totalPages} · {total} notifications
+               </span>
+               <div className="flex gap-2">
+                 {page > 1 ? (
+                   <Link href={`/notifications?page=${page - 1}`} className={buttonClass("secondary", "sm")}>
+                     Previous
+                   </Link>
+                 ) : null}
+                 {page < totalPages ? (
+                   <Link href={`/notifications?page=${page + 1}`} className={buttonClass("secondary", "sm")}>
+                     Next
+                   </Link>
+                 ) : null}
+               </div>
+             </div>
+           ) : null}
         </Card>
       )}
     </>

@@ -16,6 +16,7 @@ import {
   Tr,
 } from "@/components/ui";
 import { CreateSupplierForm } from "./forms";
+import { CsvExportButton } from "@/components/csv-export";
 
 export const metadata = { title: "Suppliers" };
 
@@ -69,6 +70,22 @@ export default async function SuppliersPage() {
           <CardHeader
             title="Your suppliers"
             subtitle={`${suppliers.length} total · ${formatMoney(totalOwed, currency)} outstanding`}
+            action={
+              <CsvExportButton
+                filename="suppliers.csv"
+                headers={["Supplier", "Share %", "Units sold", "Earned", "Balance"]}
+                rows={suppliers.map((s) => {
+                  const totals = sold.get(s.id) ?? { units: 0, earned: 0 };
+                  return [
+                    s.name,
+                    (s.shareBps / 100).toFixed(1),
+                    totals.units,
+                    totals.earned,
+                    balances.get(s.id) ?? 0,
+                  ];
+                })}
+              />
+            }
           />
           <div className="mt-3">
             {suppliers.length === 0 ? (

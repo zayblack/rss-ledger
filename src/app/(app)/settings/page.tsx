@@ -7,6 +7,7 @@ import { Alert, Card, CardBody, CardHeader, PageHeader, buttonClass } from "@/co
 import { canCreateWorkspace, workspaceLimit } from "@/lib/entitlements";
 import {
   LevelsEditor,
+  BackupRestoreForm,
   PasswordForm,
   ResetWorkspaceForm,
   ResourceForm,
@@ -23,6 +24,7 @@ const TABS = [
   { id: "templates", label: "Templates" },
   { id: "workspaces", label: "Workspaces" },
   { id: "catalog", label: "Catalog" },
+  { id: "data", label: "Data" },
   { id: "security", label: "Security" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -94,7 +96,11 @@ export default async function SettingsPage({
           <Card>
             <CardHeader title="Workspace" subtitle="Name and currency shown across the app." />
             <CardBody className="pt-3">
-              <WorkspaceForm name={session.tenant.name} currency={session.tenant.currency} />
+              <WorkspaceForm
+              name={session.tenant.name}
+              currency={session.tenant.currency}
+              numberFormat={session.tenant.numberFormat}
+            />
             </CardBody>
           </Card>
 
@@ -231,6 +237,15 @@ export default async function SettingsPage({
             </Card>
           </div>
         </>
+      ) : null}
+
+      {tab === "data" ? (
+        <Card>
+          <CardHeader title="Backup & restore" subtitle="Export or replace workspace data." />
+          <CardBody className="pt-3">
+            <BackupRestoreForm />
+          </CardBody>
+        </Card>
       ) : null}
 
       {tab === "security" ? (

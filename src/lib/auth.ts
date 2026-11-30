@@ -10,7 +10,7 @@ const SESSION_DAYS = 30;
 
 export type SessionContext = {
   user: { id: string; email: string; name: string; isPlatformAdmin: boolean };
-  tenant: { id: string; name: string; currency: string; plan: string; theme: string; themeAccent: string | null };
+  tenant: { id: string; name: string; currency: string; plan: string; theme: string; themeAccent: string | null; numberFormat: string };
   membership: { id: string; role: string };
   sessionId: string;
 };
@@ -26,6 +26,11 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+
+  // Drop expired sessions for this user so stale rows don't accumulate.
+  await prisma.session.deleteMany({
+    where: { userId, expiresAt: { lt: new Date() } },
+  });
 
   await prisma.session.create({ data: { token, userId, expiresAt } });
 
@@ -111,6 +116,7 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
       plan,
       theme: membership.tenant.theme,
       themeAccent: membership.tenant.themeAccent,
+      numberFormat: membership.tenant.numberFormat,
     },
     membership: { id: membership.id, role: membership.role },
     sessionId: session.id,

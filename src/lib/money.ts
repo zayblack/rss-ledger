@@ -6,6 +6,21 @@
  * 2^53 (~9 quadrillion), which is far beyond any realistic ledger here.
  */
 
+export type NumberFormat = "full" | "compact";
+
+// Registered by the server-only module src/lib/money-server.ts so that this
+// file stays safe to import from client components (no node:* imports).
+let numberFormatGetter: () => NumberFormat = () => "full";
+
+export function registerNumberFormatGetter(getter: () => NumberFormat): void {
+  numberFormatGetter = getter;
+}
+
+/** Read the active number format (defaults to "full"). */
+export function getNumberFormat(): NumberFormat {
+  return numberFormatGetter();
+}
+
 export const BPS = 10_000;
 
 export function toNumber(value: bigint | number | null | undefined): number {
@@ -34,14 +49,20 @@ export function parsePercentInput(raw: unknown): number | null {
   return bps;
 }
 
-export function formatAmount(value: number | bigint): string {
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
-    typeof value === "bigint" ? Number(value) : Math.round(value),
-  );
+export function formatAmount(value: number | bigint, format?: NumberFormat): string {
+  const resolved = format ?? getNumberFormat();
+  const num = typeof value === "bigint" ? Number(value) : Math.round(value);
+  if (resolved === "compact") {
+    return new Intl.NumberFormat("en-US", {
+      notation: "compact",
+      maximumFractionDigits: 2,
+    }).format(num);
+  }
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(num);
 }
 
-export function formatMoney(value: number | bigint, currency?: string): string {
-  const amount = formatAmount(value);
+export function formatMoney(value: number | bigint, currency?: string, format?: NumberFormat): string {
+  const amount = formatAmount(value, format);
   return currency ? `${amount} ${currency}` : amount;
 }
 
