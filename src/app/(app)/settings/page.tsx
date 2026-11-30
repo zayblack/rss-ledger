@@ -26,7 +26,7 @@ const TABS = [
   { id: "catalog", label: "Catalog" },
   { id: "data", label: "Data" },
   { id: "security", label: "Security" },
-  { id: "danger", label: "Danger zone" },
+  { id: "danger", label: "Danger Zone" },
 ];
 
 export default async function SettingsPage({
@@ -68,7 +68,7 @@ export default async function SettingsPage({
         description="Configure the ledger to match your game and your deals."
         actions={
           <Link href="/settings/billing" className={buttonClass("secondary", "md")}>
-            Billing & plan
+            Billing & Plan
           </Link>
         }
       />
@@ -105,7 +105,7 @@ export default async function SettingsPage({
           </Card>
 
           <Card>
-            <CardHeader title="How the money works" subtitle="The rules this ledger applies." />
+            <CardHeader title="How the Money Works" subtitle="The rules this ledger applies." />
             <CardBody className="space-y-3 pt-3 text-xs leading-relaxed text-muted">
               <p>
                 <span className="text-ink">Gross</span> is the sum of quantity × unit price on the
@@ -139,7 +139,7 @@ export default async function SettingsPage({
 
       {tab === "templates" ? (
         <Card>
-          <CardHeader title="Workspace templates" subtitle="Starter setups by plan." />
+          <CardHeader title="Workspace Templates" subtitle="Starter setups by plan." />
           <CardBody className="pt-3">
             <TemplatePicker plan={session.plan} />
           </CardBody>
@@ -214,7 +214,7 @@ export default async function SettingsPage({
 
           <div id="levels" className="mt-8 scroll-mt-24">
             <div className="mb-3">
-              <h2 className="text-sm font-semibold tracking-tight text-ink">Trading post levels</h2>
+              <h2 className="text-sm font-semibold tracking-tight text-ink">Trading Post Levels</h2>
               <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-muted">
                 Each level caps the cargo value of one trip and sets how that trip is taxed.
               </p>
@@ -241,7 +241,7 @@ export default async function SettingsPage({
 
       {tab === "data" ? (
         <Card>
-          <CardHeader title="Backup & restore" subtitle="Export or replace workspace data." />
+          <CardHeader title="Backup & Restore" subtitle="Export or replace workspace data." />
           <CardBody className="pt-3">
             <BackupRestoreForm />
           </CardBody>
@@ -262,7 +262,7 @@ export default async function SettingsPage({
 
       {tab === "danger" && session.membership.role === "owner" ? (
         <Card>
-          <CardHeader title="Danger zone" subtitle="Destructive actions." />
+          <CardHeader title="Danger Zone" subtitle="Destructive actions." />
           <CardBody className="pt-3">
             <ResetWorkspaceForm />
           </CardBody>

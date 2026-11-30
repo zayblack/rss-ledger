@@ -3,7 +3,7 @@ import { Boxes, ShieldCheck, TrendingUp, Users } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign In" };
 
 export default async function LoginPage() {
   const session = await getSession();
@@ -62,7 +62,7 @@ export default async function LoginPage() {
             <span className="text-sm font-semibold tracking-tight">StockLedger</span>
           </div>
 
-          <h2 className="text-xl font-semibold tracking-tight">Sign in</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Sign In</h2>
           <p className="mt-1 text-sm text-muted">Welcome back to your trading desk.</p>
 
           <LoginForm />

@@ -3,7 +3,7 @@ import { Boxes, Clock, XCircle } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { AcceptInviteForm } from "./accept-form";
 
-export const metadata = { title: "Accept invite" };
+export const metadata = { title: "Accept Invite" };
 
 export default async function AcceptInvitePage({
   params,
@@ -68,7 +68,7 @@ export default async function AcceptInvitePage({
                 href="/login"
                 className="mt-5 inline-flex h-9 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-[#052a20] hover:bg-[#4ee3b0]"
               >
-                Go to sign in
+                Go to Sign In
               </Link>
             </div>
           )}

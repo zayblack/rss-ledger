@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { PrintButton } from "@/components/print-button";
 import { Card, CardBody, CardHeader, PageHeader, Table, Td, Th, Tr, buttonClass } from "@/components/ui";
 
-export const metadata = { title: "Supplier statement" };
+export const metadata = { title: "Supplier Statement" };
 
 export default async function SupplierStatementPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();

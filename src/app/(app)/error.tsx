@@ -36,7 +36,7 @@ export default function Error({
       ) : null}
       <div className="flex gap-2">
         <Button type="button" onClick={reset}>
-          Try again
+          Try Again
         </Button>
         <Button
           type="button"

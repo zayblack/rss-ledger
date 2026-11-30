@@ -6,7 +6,7 @@ import { cn } from "./ui";
 
 export function CopyButton({
   value,
-  label = "Copy link",
+  label = "Copy Link",
   className,
 }: {
   value: string;

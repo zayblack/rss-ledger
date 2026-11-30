@@ -59,7 +59,7 @@ export default async function BillingPage({
   const usage: { label: string; current: number; limit: number }[] = [
     { label: "Resources", current: resourceCount, limit: ent.limits.resources },
     { label: "Suppliers", current: supplierCount, limit: ent.limits.suppliers },
-    { label: "Sales (this month)", current: tenant.salesThisMonth, limit: ent.limits.salesPerMonth },
+    { label: "Sales (This Month)", current: tenant.salesThisMonth, limit: ent.limits.salesPerMonth },
   ];
 
   const featureList = Object.entries(PLAN_FEATURES[ent.plan]) as [string, boolean][];
@@ -67,11 +67,11 @@ export default async function BillingPage({
   return (
     <>
       <PageHeader
-        title="Billing & plan"
+        title="Billing & Plan"
         description="Your current plan, usage, and upgrade options."
         actions={
           <Link href="/settings" className={buttonClass("ghost", "md")}>
-            Back to settings
+            Back to Settings
           </Link>
         }
       />
@@ -97,7 +97,7 @@ export default async function BillingPage({
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader
-            title="Current plan"
+            title="Current Plan"
             subtitle="Controls features and limits for all your workspaces."
             action={<Badge tone="info">{planLabel(session.accountPlan)}</Badge>}
           />
@@ -120,7 +120,7 @@ export default async function BillingPage({
                   </Button>
                 </form>
               ) : (
-                <Badge tone="success">Top tier</Badge>
+                <Badge tone="success">Top Tier</Badge>
               )}
             </div>
 
@@ -201,7 +201,7 @@ export default async function BillingPage({
                     {isCurrent ? <Badge tone="success">Current</Badge> : null}
                   </div>
                   <p className="mt-1 text-xs text-muted">
-                    {p === "basic" ? "Free forever" : PLAN_PRICES[p].label}
+                    {p === "basic" ? "Free Forever" : PLAN_PRICES[p].label}
                   </p>
                   <ul className="mt-3 space-y-1 text-[11px] text-muted">
                     <li>{limits.resources === Infinity ? "Unlimited" : limits.resources} resources</li>

@@ -20,7 +20,7 @@ import {
   buttonClass,
 } from "@/components/ui";
 
-export const metadata = { title: "Audit log" };
+export const metadata = { title: "Audit Log" };
 
 const PAGE_SIZE = 50;
 
@@ -65,7 +65,7 @@ export default async function AuditPage({
   return (
     <>
       <PageHeader
-        title="Audit log"
+        title="Audit Log"
         description="Every mutation recorded for this workspace."
         actions={
           <Link href="/settings" className={buttonClass("ghost", "md")}>
@@ -90,7 +90,7 @@ export default async function AuditPage({
       {logs.length === 0 ? (
         <EmptyState
           icon={<ShieldCheck className="size-5" />}
-          title="No audit entries"
+          title="No Audit Entries"
           description="Mutations will appear here as you use the app."
         />
       ) : (

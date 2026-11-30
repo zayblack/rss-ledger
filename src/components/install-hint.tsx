@@ -101,7 +101,7 @@ export function InstallHint() {
       </div>
       {!showIosHint && promptEvent ? (
         <Button size="sm" className="mt-3 w-full" onClick={install}>
-          Install app
+          Install App
         </Button>
       ) : null}
     </div>

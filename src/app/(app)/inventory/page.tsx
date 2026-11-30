@@ -120,12 +120,12 @@ export default async function InventoryPage({
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Stat
-          label="Total units on hand"
+          label="Total Units on Hand"
           value={formatAmount(totalUnits)}
           sub={`Across ${resources.length} resources`}
         />
         <Stat
-          label="Stock value"
+          label="Stock Value"
           value={formatMoney(stockValue, currency)}
           sub="At current unit prices"
         />
@@ -134,14 +134,14 @@ export default async function InventoryPage({
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.25fr]">
         <Card>
           <CardHeader
-            title="Record a delivery"
+            title="Record a Delivery"
             subtitle="Increases stock and attributes the units to the supplier."
           />
           <CardBody className="pt-3">
             {suppliers.length === 0 ? (
               <EmptyState
                 icon={<Users className="size-6" />}
-                title="Add a supplier first"
+                title="Add a Supplier First"
                 description="Deliveries must belong to a supplier so their share can be tracked when units sell."
                 action={
                   <Link href="/suppliers" className={buttonClass("primary", "sm")}>
@@ -153,11 +153,11 @@ export default async function InventoryPage({
             ) : resources.length === 0 ? (
               <EmptyState
                 icon={<Package className="size-6" />}
-                title="No resources configured"
+                title="No Resources Configured"
                 description="Add resource types in Settings."
                 action={
                   <Link href="/settings" className={buttonClass("primary", "sm")}>
-                    Open settings
+                    Open Settings
                   </Link>
                 }
               />
@@ -177,7 +177,7 @@ export default async function InventoryPage({
         </Card>
 
         <Card>
-          <CardHeader title="Stock adjustment" subtitle="Manual corrections (damage, recount, loss)." />
+          <CardHeader title="Stock Adjustment" subtitle="Manual corrections (damage, recount, loss)." />
           <CardBody className="pt-3">
             <AdjustmentForm
               resources={resources.map((r) => ({ id: r.id, name: r.name, unitLabel: r.unitLabel }))}
@@ -187,7 +187,7 @@ export default async function InventoryPage({
 
         <Card>
           <CardHeader
-            title="Open lots"
+            title="Open Lots"
             subtitle="Oldest first — this is the order sales consume stock."
           />
           <div className="mt-3">
@@ -195,7 +195,7 @@ export default async function InventoryPage({
               <div className="px-5 pb-5">
                 <EmptyState
                   icon={<Package className="size-6" />}
-                  title="No stock yet"
+                  title="No Stock Yet"
                   description="Record a delivery to create your first lot."
                 />
               </div>
@@ -233,7 +233,7 @@ export default async function InventoryPage({
 
       <Card className="mt-4">
         <CardHeader
-          title="Delivery history"
+          title="Delivery History"
           subtitle="Untouched deliveries can be removed. Once units are sold, void the sale instead."
         />
         <div className="mt-3">
@@ -241,7 +241,7 @@ export default async function InventoryPage({
             <div className="px-5 pb-5">
               <EmptyState
                 icon={<Package className="size-6" />}
-                title="No deliveries recorded"
+                title="No Deliveries Recorded"
                 description="Deliveries are the source of every lot and every supplier balance."
               />
             </div>
@@ -290,7 +290,7 @@ export default async function InventoryPage({
                             <input type="hidden" name="deliveryId" value={delivery.id} />
                             <button
                               type="submit"
-                              title="Remove delivery"
+                              title="Remove Delivery"
                               className="grid size-7 place-items-center rounded-md text-faint transition-colors hover:bg-danger/10 hover:text-danger"
                             >
                               <Trash2 className="size-3.5" />

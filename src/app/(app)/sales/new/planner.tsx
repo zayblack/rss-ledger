@@ -204,7 +204,7 @@ export function Planner({
             href="/settings#levels"
             className="mt-4 inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-[#052a20]"
           >
-            Open the level table
+            Open the Level Table
           </Link>
         </CardBody>
       </Card>
@@ -215,7 +215,7 @@ export function Planner({
     <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:items-start">
       <div className="space-y-4">
         <Card>
-          <CardHeader title="Sale details" subtitle="Who bought it and when." />
+          <CardHeader title="Sale Details" subtitle="Who bought it and when." />
           <CardBody className="grid gap-4 pt-3 sm:grid-cols-2">
             <Field label="Customer">
               <Input
@@ -227,7 +227,7 @@ export function Planner({
                 data-field="customerName"
               />
             </Field>
-            <Field label="Sale date">
+            <Field label="Sale Date">
               <Input
                 type="date"
                 value={soldAt}
@@ -327,9 +327,9 @@ export function Planner({
 
         <Card>
           <CardHeader
-            title="Trading post level"
+            title="Trading Post Level"
             subtitle="Determines trip capacity and tax rate."
-            action={<Badge tone="info">Auto-packs trips</Badge>}
+            action={<Badge tone="info">Auto-Packs Trips</Badge>}
           />
           <CardBody className="pt-3">
             <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -382,13 +382,13 @@ export function Planner({
           </div>
 
           <CardBody className="space-y-3 pt-4">
-            <SummaryRow label="Gross cargo value" value={money(gross, currency, numberFormat ?? "full")} />
-            <SummaryRow label="Transport tax" value={money(tax, currency, numberFormat ?? "full")} tone="warn" />
+            <SummaryRow label="Gross Cargo Value" value={money(gross, currency, numberFormat ?? "full")} />
+            <SummaryRow label="Transport Tax" value={money(tax, currency, numberFormat ?? "full")} tone="warn" />
             <div className="h-px bg-line" />
-            <SummaryRow label="Net to you" value={money(net, currency, numberFormat ?? "full")} strong />
-            <SummaryRow label="Supplier share" value={money(shareTotal, currency, numberFormat ?? "full")} />
+            <SummaryRow label="Net to You" value={money(net, currency, numberFormat ?? "full")} strong />
+            <SummaryRow label="Supplier Share" value={money(shareTotal, currency, numberFormat ?? "full")} />
             <SummaryRow
-              label="Your profit"
+              label="Your Profit"
               value={money(profit, currency, numberFormat ?? "full")}
               tone={profit < 0 ? "danger" : "accent"}
               strong
@@ -447,7 +447,7 @@ export function Planner({
 
         <Card>
           <CardHeader
-            title="Trip manifest"
+            title="Trip Manifest"
             subtitle={plan ? `${plan.trips.length} packed trip${plan.trips.length === 1 ? "" : "s"}` : "Nothing packed yet"}
             action={<Sparkles className="size-4 text-faint" />}
           />

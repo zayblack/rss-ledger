@@ -25,7 +25,7 @@ export function InviteForm() {
         </div>
       ) : null}
 
-      <Field label="Seller email">
+      <Field label="Seller Email">
         <Input
           name="email"
           type="email"
@@ -35,7 +35,7 @@ export function InviteForm() {
         />
       </Field>
 
-      <Field label="Workspace name" hint="Optional — defaults to their name.">
+      <Field label="Workspace Name" hint="Optional — defaults to their name.">
         <Input name="tenantName" placeholder="e.g. North Gate Trading" maxLength={80} />
       </Field>
 

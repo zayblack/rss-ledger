@@ -65,7 +65,7 @@ export function ThemeForm({
       </Field>
 
       {premium ? (
-        <Field label="Custom accent color" hint="Premium only. Hex like #37d6a0.">
+        <Field label="Custom Accent Color" hint="Premium only. Hex like #37d6a0.">
           <Input name="customAccent" defaultValue={currentAccent ?? ""} placeholder="#37d6a0" maxLength={7} />
         </Field>
       ) : null}
@@ -148,7 +148,7 @@ export function ResetWorkspaceForm() {
       <Field label="Confirmation">
         <Input name="confirm" placeholder="RESET" />
       </Field>
-      <Field label="Your password">
+      <Field label="Your Password">
         <Input name="password" type="password" placeholder="••••••••" />
       </Field>
       <Button type="submit" variant="danger" className="w-full" disabled={pending}>
@@ -167,7 +167,7 @@ export function WorkspaceCreateForm() {
     <form action={action} className="space-y-3">
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
-      <Field label="Workspace name">
+      <Field label="Workspace Name">
         <Input name="name" placeholder="My new workspace" required />
       </Field>
       <Field label="Currency">
@@ -197,7 +197,7 @@ export function BackupRestoreForm() {
         . To restore, upload a backup file and type <span className="font-mono text-ink">RESTORE</span>.
       </p>
       <form action={action} className="space-y-3">
-        <Field label="Backup file">
+        <Field label="Backup File">
           <Input name="file" type="file" accept="application/json" required />
         </Field>
         <Field label="Confirmation">
@@ -230,14 +230,14 @@ export function WorkspaceForm({
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
-      <Field label="Workspace name">
+      <Field label="Workspace Name">
         <Input name="name" defaultValue={name} required maxLength={80} />
       </Field>
-      <Field label="Currency label" hint="Shown next to every amount, e.g. Credits or Gold.">
+      <Field label="Currency Label" hint="Shown next to every amount, e.g. Credits or Gold.">
         <Input name="currency" defaultValue={currency} required maxLength={20} />
       </Field>
 
-      <Field label="Number format" hint="Compact shows 2.5M / 470K.">
+      <Field label="Number Format" hint="Compact shows 2.5M / 470K.">
         <Select name="numberFormat" defaultValue={numberFormat}>
           <option value="full">Full (2,500,000)</option>
           <option value="compact">Compact (2.5M)</option>
@@ -262,7 +262,7 @@ export function PasswordForm() {
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
-      <Field label="Current password">
+      <Field label="Current Password">
         <Input
           name="currentPassword"
           type="password"
@@ -270,7 +270,7 @@ export function PasswordForm() {
           required
         />
       </Field>
-      <Field label="New password" hint="At least 8 characters.">
+      <Field label="New Password" hint="At least 8 characters.">
         <Input
           name="newPassword"
           type="password"
@@ -280,7 +280,7 @@ export function PasswordForm() {
           required
         />
       </Field>
-      <Field label="Confirm new password">
+      <Field label="Confirm New Password">
         <Input
           name="confirmPassword"
           type="password"
@@ -326,10 +326,10 @@ export function ResourceForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Unit label">
+        <Field label="Unit Label">
           <Input name="unitLabel" defaultValue={resource.unitLabel} maxLength={20} />
         </Field>
-        <Field label="Default price">
+        <Field label="Default Price">
           <Input
             name="unitPrice"
             defaultValue={resource.unitPrice}
@@ -340,7 +340,7 @@ export function ResourceForm({
         </Field>
       </div>
 
-      <Field label="Low-stock threshold" hint="Warn when stock drops to or below this.">
+      <Field label="Low-Stock Threshold" hint="Warn when stock drops to or below this.">
         <Input
           name="lowStockThreshold"
           defaultValue={resource.lowStockThreshold}
@@ -436,10 +436,10 @@ export function LevelsEditor({
           <thead>
             <tr>
               <Th className="w-16">Level</Th>
-              <Th align="right">Max cargo value</Th>
+              <Th align="right">Max Cargo Value</Th>
               <Th align="right">Tax %</Th>
-              <Th align="right">Flat fee</Th>
-              <Th align="right">Min tax</Th>
+              <Th align="right">Flat Fee</Th>
+              <Th align="right">Min Tax</Th>
               <Th className="w-10" />
             </tr>
           </thead>
@@ -490,7 +490,7 @@ export function LevelsEditor({
                   <button
                     type="button"
                     onClick={() => removeRow(row.key)}
-                    title="Remove level"
+                    title="Remove Level"
                     className="grid size-7 place-items-center rounded-md text-faint hover:bg-danger/10 hover:text-danger"
                   >
                     <Trash2 className="size-3.5" />

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui";
 import { InviteForm } from "./invite-form";
 
-export const metadata = { title: "Invite sellers" };
+export const metadata = { title: "Invite Sellers" };
 
 export default async function TeamPage() {
   const session = await requireOwner();
@@ -47,7 +47,7 @@ export default async function TeamPage() {
   return (
     <>
       <PageHeader
-        title="Invite sellers"
+        title="Invite Sellers"
         description="Invite another seller. Each invite creates a private, fully isolated workspace."
       />
 
@@ -70,7 +70,7 @@ export default async function TeamPage() {
               <div className="px-5 pb-5">
                 <EmptyState
                   icon={<UserPlus className="size-6" />}
-                  title="No invites yet"
+                  title="No Invites Yet"
                   description="Create a link and send it to a seller you trust. They will set their own password."
                 />
               </div>
@@ -127,7 +127,7 @@ export default async function TeamPage() {
                                 type="submit"
                                 className="text-[10px] text-faint hover:text-danger"
                               >
-                                revoke
+                                Revoke
                               </button>
                             </form>
                           ) : null}
@@ -143,7 +143,7 @@ export default async function TeamPage() {
 
         <Card>
           <CardHeader
-            title="Invite a seller"
+            title="Invite a Seller"
             subtitle="They create their own account and workspace."
           />
           <CardBody className="pt-3">

@@ -52,17 +52,17 @@ export default async function ReportsPage({
   if (!canUse(session.plan, "advancedReports")) {
     return (
       <>
-        <PageHeader title="Advanced reports" description="Profit by resource, supplier, and level." />
+        <PageHeader title="Advanced Reports" description="Profit by resource, supplier, and level." />
         <Card>
           <CardBody>
             <EmptyState
               icon={<BarChart3 className="size-5" />}
-              title="Advanced reports require Mid plan or higher"
+              title="Advanced Reports Require Mid Plan or Higher"
               description="Upgrade to unlock profit-by-resource, supplier profitability, and tax-by-level breakdowns."
             />
             <div className="mt-4 text-center">
               <Link href="/settings/billing" className={buttonClass("primary", "md")}>
-                View plans
+                View Plans
               </Link>
             </div>
           </CardBody>
@@ -138,16 +138,16 @@ export default async function ReportsPage({
   }
 
   const periodOptions = [
-    { id: "7", label: "7 days" },
-    { id: "30", label: "30 days" },
-    { id: "90", label: "90 days" },
-    { id: "365", label: "1 year" },
-    { id: "all", label: "All time" },
+    { id: "7", label: "7 Days" },
+    { id: "30", label: "30 Days" },
+    { id: "90", label: "90 Days" },
+    { id: "365", label: "1 Year" },
+    { id: "all", label: "All Time" },
   ];
 
   return (
     <>
-      <PageHeader title="Advanced reports" description="Where your money comes from and where it goes." />
+      <PageHeader title="Advanced Reports" description="Where your money comes from and where it goes." />
 
       <Card className="mb-4">
         <CardBody className="pt-3">
@@ -181,7 +181,7 @@ export default async function ReportsPage({
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="Profit by resource"
+            title="Profit by Resource"
             subtitle="Gross revenue per resource."
             action={
               <CsvExportButton
@@ -219,7 +219,7 @@ export default async function ReportsPage({
 
         <Card>
           <CardHeader
-            title="Supplier profitability"
+            title="Supplier Profitability"
             subtitle="Gross attributed vs. share paid."
             action={
               <CsvExportButton
@@ -259,7 +259,7 @@ export default async function ReportsPage({
 
         <Card>
           <CardHeader
-            title="Tax by level"
+            title="Tax by Level"
             subtitle="Transport tax per trading-post level."
             action={
               <CsvExportButton
@@ -299,7 +299,7 @@ export default async function ReportsPage({
 
         <Card>
           <CardHeader
-            title="14-day trend"
+            title="14-Day Trend"
             subtitle="Net revenue and profit by day."
             action={
               <CsvExportButton

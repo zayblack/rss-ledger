@@ -16,7 +16,7 @@ export default function NotFound() {
           Dashboard
         </Link>
         <Link href="/login" className={buttonClass("ghost", "md")}>
-          Sign in
+          Sign In
         </Link>
       </div>
     </div>

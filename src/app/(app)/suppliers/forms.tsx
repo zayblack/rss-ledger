@@ -19,12 +19,12 @@ export function CreateSupplierForm() {
     <form action={formAction} className="space-y-3">
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
 
-      <Field label="Supplier name">
+      <Field label="Supplier Name">
         <Input name="name" placeholder="e.g. Highland Traders" required maxLength={80} />
       </Field>
 
       <Field
-        label="Share of sale price"
+        label="Share of Sale Price"
         hint="Percentage of the gross sale price their units earn."
       >
         <Input
@@ -75,11 +75,11 @@ export function EditSupplierForm({
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
-      <Field label="Supplier name">
+      <Field label="Supplier Name">
         <Input name="name" defaultValue={supplier.name} required maxLength={80} />
       </Field>
 
-      <Field label="Share of sale price" hint="Applies to future sales only.">
+      <Field label="Share of Sale Price" hint="Applies to future sales only.">
         <Input
           name="share"
           defaultValue={(supplier.shareBps / 100).toString()}

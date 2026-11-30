@@ -104,7 +104,7 @@ export default async function SalesPage({
             description="Plan a sale to pack trips, calculate tax and credit suppliers in one step."
             action={
               <Link href="/sales/new" className={buttonClass("primary", "sm")}>
-                Plan a sale
+                Plan a Sale
               </Link>
             }
           />

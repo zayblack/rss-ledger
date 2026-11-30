@@ -69,7 +69,7 @@ export default async function SuppliersPage() {
       <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:items-start">
         <Card>
           <CardHeader
-            title="Your suppliers"
+            title="Your Suppliers"
             subtitle={`${suppliers.length} total · ${formatMoney(totalOwed, currency)} outstanding`}
             action={
               canUse(session.plan, "csvExport") ? (
@@ -95,7 +95,7 @@ export default async function SuppliersPage() {
               <div className="px-5 pb-5">
                 <EmptyState
                   icon={<Users className="size-6" />}
-                  title="No suppliers yet"
+                  title="No Suppliers Yet"
                   description="Add the people and camps that deliver your resources. Their share is credited when their units sell."
                 />
               </div>
@@ -105,7 +105,7 @@ export default async function SuppliersPage() {
                   <tr>
                     <Th>Supplier</Th>
                     <Th align="right">Share</Th>
-                    <Th align="right">Units sold</Th>
+                    <Th align="right">Units Sold</Th>
                     <Th align="right">Earned</Th>
                     <Th align="right">Balance</Th>
                   </tr>
@@ -122,7 +122,7 @@ export default async function SuppliersPage() {
                             className="flex items-center gap-2 text-sm font-medium text-ink hover:text-accent"
                           >
                             <span className="truncate">{supplier.name}</span>
-                            {supplier.archived ? <Badge tone="neutral">archived</Badge> : null}
+                            {supplier.archived ? <Badge tone="neutral">Archived</Badge> : null}
                           </Link>
                           {supplier.contact ? (
                             <p className="mt-0.5 truncate text-[10px] text-faint">
@@ -158,7 +158,7 @@ export default async function SuppliersPage() {
 
         <Card>
           <CardHeader
-            title="Add a supplier"
+            title="Add a Supplier"
             subtitle="Their share applies to the gross sale price of their units."
           />
           <CardBody className="pt-3">

@@ -31,7 +31,7 @@ export type WorkspaceTemplate = {
 export const TEMPLATES: WorkspaceTemplate[] = [
   {
     id: "gaming",
-    name: "Gaming seller",
+    name: "Gaming Seller",
     description: "Starter pack for in-game resource sellers (ore, silk, hides, crystals).",
     tier: "mid",
     currency: "Credits",
@@ -53,7 +53,7 @@ export const TEMPLATES: WorkspaceTemplate[] = [
   },
   {
     id: "general",
-    name: "General seller",
+    name: "General Seller",
     description: "A neutral starter setup you can rename to fit any product.",
     tier: "mid",
     currency: "Credits",
@@ -72,7 +72,7 @@ export const TEMPLATES: WorkspaceTemplate[] = [
   },
   {
     id: "bulk",
-    name: "Bulk trader",
+    name: "Bulk Trader",
     description: "High-volume, low-margin setup with a large cargo cap ladder.",
     tier: "premium",
     currency: "Credits",

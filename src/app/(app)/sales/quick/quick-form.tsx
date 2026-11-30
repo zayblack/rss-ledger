@@ -60,7 +60,7 @@ export function QuickSaleForm({
 
   return (
     <Card>
-      <CardHeader title="Sale details" />
+      <CardHeader title="Sale Details" />
       <CardBody className="space-y-4 pt-3">
         {error ? <Alert tone="danger">{error}</Alert> : null}
         <Field label="Customer">

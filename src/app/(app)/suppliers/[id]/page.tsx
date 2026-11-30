@@ -104,7 +104,7 @@ export default async function SupplierDetailPage({
         title={
           <span className="flex flex-wrap items-center gap-3">
             {supplier.name}
-            {supplier.archived ? <Badge tone="neutral">archived</Badge> : null}
+            {supplier.archived ? <Badge tone="neutral">Archived</Badge> : null}
           </span>
         }
         description={`${(supplier.shareBps / 100).toFixed(2).replace(/\.?0+$/, "")}% of gross sale price${
@@ -154,15 +154,15 @@ export default async function SupplierDetailPage({
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="Outstanding balance"
+          label="Outstanding Balance"
           value={formatMoney(balance, currency)}
           tone={balance > 0 ? "warn" : "default"}
           sub={balance > 0 ? "Owed to this supplier" : balance < 0 ? "Overpaid" : "Settled"}
         />
-        <Stat label="Lifetime earned" value={formatMoney(earned, currency)} sub="Share of sales" />
-        <Stat label="Paid to date" value={formatMoney(paid, currency)} sub="Recorded payments" />
+        <Stat label="Lifetime Earned" value={formatMoney(earned, currency)} sub="Share of sales" />
+        <Stat label="Paid to Date" value={formatMoney(paid, currency)} sub="Recorded payments" />
         <Stat
-          label="Units sold"
+          label="Units Sold"
           value={formatAmount(unitsSold)}
           sub={`${formatAmount(unitsDelivered)} delivered`}
         />
@@ -177,14 +177,14 @@ export default async function SupplierDetailPage({
             />
             <CardBody className="pt-3">
               <dl className="divide-y divide-line/60 text-xs">
-                <StatementRow label="Units delivered" value={formatAmount(unitsDelivered)} />
-                <StatementRow label="Units sold" value={formatAmount(unitsSold)} />
+                <StatementRow label="Units Delivered" value={formatAmount(unitsDelivered)} />
+                <StatementRow label="Units Sold" value={formatAmount(unitsSold)} />
                 <StatementRow
-                  label="Gross value of units sold"
+                  label="Gross Value of Units Sold"
                   value={formatMoney(grossAttributed, currency)}
                 />
-                <StatementRow label="Share earned" value={formatMoney(earned, currency)} />
-                <StatementRow label="Payments made" value={`− ${formatMoney(paid, currency)}`} />
+                <StatementRow label="Share Earned" value={formatMoney(earned, currency)} />
+                <StatementRow label="Payments Made" value={`− ${formatMoney(paid, currency)}`} />
                 <div className="flex items-center justify-between pt-3">
                   <dt className="text-sm font-medium text-ink">Balance</dt>
                   <dd className="num text-sm font-semibold text-warn">
@@ -197,7 +197,7 @@ export default async function SupplierDetailPage({
 
           <Card>
             <CardHeader
-              title="Ledger activity"
+              title="Ledger Activity"
               subtitle="Credits, payments and reversals in one running record"
             />
             <div className="mt-3">
@@ -205,7 +205,7 @@ export default async function SupplierDetailPage({
                 <div className="px-5 pb-5">
                   <EmptyState
                     icon={<Wallet className="size-6" />}
-                    title="No activity yet"
+                    title="No Activity Yet"
                     description="Credits appear here when this supplier's units are sold."
                   />
                 </div>
@@ -264,7 +264,7 @@ export default async function SupplierDetailPage({
                                   type="submit"
                                   className="text-[10px] text-faint hover:text-danger"
                                 >
-                                  void
+                                  Void
                                 </button>
                               </form>
                             ) : null}
@@ -281,7 +281,7 @@ export default async function SupplierDetailPage({
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Record a payment" subtitle="Reduces the outstanding balance." />
+            <CardHeader title="Record a Payment" subtitle="Reduces the outstanding balance." />
             <CardBody className="pt-3">
               {balance > 0 ? (
                 <PaymentForm
@@ -300,7 +300,7 @@ export default async function SupplierDetailPage({
           </Card>
 
           <Card>
-            <CardHeader title="Supplier details" subtitle="Share changes apply to future sales." />
+            <CardHeader title="Supplier Details" subtitle="Share changes apply to future sales." />
             <CardBody className="pt-3">
               <EditSupplierForm
                 supplier={{
@@ -322,7 +322,7 @@ export default async function SupplierDetailPage({
           subtitle={`${deliveries.length} most recent · ${formatAmount(unitsDelivered)} units total`}
           action={
             <Link href="/inventory" className="text-xs text-muted hover:text-ink">
-              Record delivery
+              Record Delivery
             </Link>
           }
         />
@@ -330,7 +330,7 @@ export default async function SupplierDetailPage({
           {deliveries.length === 0 ? (
             <div className="px-5 pb-5">
               <EmptyState
-                title="No deliveries from this supplier"
+                title="No Deliveries from This Supplier"
                 description="Record a delivery in Inventory to create their first lot."
               />
             </div>
@@ -341,7 +341,7 @@ export default async function SupplierDetailPage({
                   <Th>Date</Th>
                   <Th>Resource</Th>
                   <Th align="right">Quantity</Th>
-                  <Th align="right">Unit cost</Th>
+                  <Th align="right">Unit Cost</Th>
                   <Th>Note</Th>
                 </tr>
               </thead>
@@ -374,7 +374,7 @@ export default async function SupplierDetailPage({
       {consumptions.length > 0 ? (
         <Card className="mt-4">
           <CardHeader
-            title="Units sold from this supplier"
+            title="Units Sold from This Supplier"
             subtitle="Every lot consumption, newest sale first"
           />
           <div className="mt-3">
@@ -384,7 +384,7 @@ export default async function SupplierDetailPage({
                   <Th>Sale</Th>
                   <Th>Date</Th>
                   <Th align="right">Units</Th>
-                  <Th align="right">Unit price</Th>
+                  <Th align="right">Unit Price</Th>
                   <Th align="right">Gross</Th>
                   <Th align="right">Share</Th>
                 </tr>

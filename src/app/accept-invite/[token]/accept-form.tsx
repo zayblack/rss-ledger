@@ -25,11 +25,11 @@ export function AcceptInviteForm({
         Joining as <span className="font-medium text-ink">{email}</span>
       </div>
 
-      <Field label="Your name">
+      <Field label="Your Name">
         <Input name="name" autoComplete="name" placeholder="Alex Carter" required autoFocus />
       </Field>
 
-      <Field label="Workspace name" hint="You can rename this later.">
+      <Field label="Workspace Name" hint="You can rename this later.">
         <Input name="workspaceName" defaultValue={defaultWorkspace} placeholder="My Trading Post" />
       </Field>
 
@@ -44,7 +44,7 @@ export function AcceptInviteForm({
         />
       </Field>
 
-      <Field label="Confirm password">
+      <Field label="Confirm Password">
         <Input
           name="confirm"
           type="password"

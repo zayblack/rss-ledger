@@ -11,7 +11,7 @@ export default async function ImportPage() {
   return (
     <>
       <PageHeader
-        title="Import resources"
+        title="Import Resources"
         description="Paste CSV: name, unitLabel, unitPrice, lowStockThreshold."
         actions={
           <Link href="/settings" className={buttonClass("ghost", "md")}>

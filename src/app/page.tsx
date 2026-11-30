@@ -71,7 +71,7 @@ export default async function HomePage() {
         </div>
 
         <div className="w-full max-w-sm rounded-2xl border border-line bg-surface/60 p-6 text-center">
-          <h2 className="text-lg font-semibold tracking-tight">Sign in to your workspace</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Sign In to Your Workspace</h2>
           <p className="mt-1 text-sm text-muted">
             Access is invite-only. Ask the workspace owner for an invite link if you need an
             account.
@@ -80,7 +80,7 @@ export default async function HomePage() {
             href="/login"
             className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-[#052a20] transition-colors hover:bg-accent/85"
           >
-            Sign in
+            Sign In
           </Link>
         </div>
 

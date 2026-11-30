@@ -134,10 +134,10 @@ export default async function SaleDetailPage({
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Gross" value={formatMoney(gross, currency)} sub="Cargo value" />
-        <Stat label="Transport tax" value={formatMoney(tax, currency)} tone="warn" sub={`${percentOf(tax, gross).toFixed(1)}% of gross`} />
-        <Stat label="Net to you" value={formatMoney(net, currency)} tone="accent" sub="After tax" />
+        <Stat label="Transport Tax" value={formatMoney(tax, currency)} tone="warn" sub={`${percentOf(tax, gross).toFixed(1)}% of gross`} />
+        <Stat label="Net to You" value={formatMoney(net, currency)} tone="accent" sub="After tax" />
         <Stat
-          label="Your profit"
+          label="Your Profit"
           value={formatMoney(profit, currency)}
           tone={profit < 0 ? "danger" : "default"}
           sub={`Supplier share ${formatAmount(supplierShare)}`}
@@ -147,7 +147,7 @@ export default async function SaleDetailPage({
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
           <CardHeader
-            title="Trip manifest"
+            title="Trip Manifest"
             subtitle={`${sale.trips.length} trip${sale.trips.length === 1 ? "" : "s"} · ${
               sale.trips[0] ? `level ${sale.trips[0].level}` : "—"
             }`}
@@ -189,7 +189,7 @@ export default async function SaleDetailPage({
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Supplier credits" subtitle="Created when this sale posted" />
+            <CardHeader title="Supplier Credits" subtitle="Created when this sale posted" />
             <CardBody className="pt-3">
               {bySupplier.size === 0 ? (
                 <p className="text-xs text-muted">No supplier attribution recorded.</p>
@@ -222,7 +222,7 @@ export default async function SaleDetailPage({
                                 type="submit"
                                 className="text-[10px] text-accent hover:underline"
                               >
-                                Mark paid
+                                Mark Paid
                               </button>
                             </form>
                           )
@@ -258,7 +258,7 @@ export default async function SaleDetailPage({
                     <input type="hidden" name="id" value={sale.id} />
                     <Input name="reason" placeholder="Reason (required)" required minLength={3} />
                     <Button type="submit" variant="danger" size="sm" className="w-full">
-                      Void and reverse
+                      Void and Reverse
                     </Button>
                   </form>
                 </details>
@@ -266,7 +266,7 @@ export default async function SaleDetailPage({
                 <form action={deleteDraftAction}>
                   <input type="hidden" name="id" value={sale.id} />
                   <Button type="submit" variant="danger" size="sm" className="w-full">
-                    Delete draft
+                    Delete Draft
                   </Button>
                 </form>
               ) : (
@@ -289,15 +289,15 @@ export default async function SaleDetailPage({
       </div>
 
       <Card className="mt-4">
-        <CardHeader title="Sale lines" subtitle="Prices are snapshotted at posting time." />
+        <CardHeader title="Sale Lines" subtitle="Prices are snapshotted at posting time." />
         <div className="mt-3">
           <Table>
             <thead>
               <tr>
                 <Th>Resource</Th>
                 <Th align="right">Quantity</Th>
-                <Th align="right">Unit price</Th>
-                <Th align="right">Line total</Th>
+                <Th align="right">Unit Price</Th>
+                <Th align="right">Line Total</Th>
               </tr>
             </thead>
             <tbody>
@@ -322,7 +322,7 @@ export default async function SaleDetailPage({
 
       <Card className="mt-4">
         <CardHeader
-          title="Ledger entries"
+          title="Ledger Entries"
           subtitle="Credits and any reversals created by this sale"
         />
         <div className="mt-3">

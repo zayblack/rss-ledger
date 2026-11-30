@@ -132,6 +132,11 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### UI copy: title case for short labels (2026-11-30)
+- Page/card titles, field and table labels, buttons, badges, nav items and stats now use
+  standard title case (e.g. "Billing & Plan", "How the Money Works"). Sentences, hints,
+  descriptions and messages keep normal sentence case.
+
 ### Local plan testing (2026-11-30)
 - Added `npm run user:set-plan -- <email> <basic|mid|premium>` for switching tiers
   locally without billing, and documented `SEED_PLAN` in `.env.example` and README.

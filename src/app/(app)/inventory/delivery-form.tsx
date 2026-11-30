@@ -54,11 +54,11 @@ export function DeliveryForm({
         </Select>
       </Field>
 
-      <Field label="Quantity received">
+      <Field label="Quantity Received">
         <Input name="quantity" inputMode="numeric" placeholder="0" required className="num" />
       </Field>
 
-      <Field label="Delivery date">
+      <Field label="Delivery Date">
         <Input name="receivedAt" type="date" defaultValue={today} required />
       </Field>
 

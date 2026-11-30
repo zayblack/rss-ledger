@@ -143,18 +143,18 @@ export default async function DashboardPage() {
 
   const steps = [
     {
-      label: "Name your four resources and set prices",
+      label: "Name Your Four Resources and Set Prices",
       done: resources.length > 0,
       href: "/settings",
     },
     {
-      label: "Review the trading post level table",
+      label: "Review the Trading Post Level Table",
       done: levelCount > 0,
       href: "/settings#levels",
     },
-    { label: "Add a supplier", done: suppliers.length > 0, href: "/suppliers" },
-    { label: "Record a supplier delivery", done: deliveryCount > 0, href: "/inventory" },
-    { label: "Post your first sale", done: saleCount > 0, href: "/sales/new" },
+    { label: "Add a Supplier", done: suppliers.length > 0, href: "/suppliers" },
+    { label: "Record a Supplier Delivery", done: deliveryCount > 0, href: "/inventory" },
+    { label: "Post Your First Sale", done: saleCount > 0, href: "/sales/new" },
   ];
   const doneCount = steps.filter((step) => step.done).length;
   const showOnboarding = doneCount < steps.length;
@@ -192,19 +192,19 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="Net revenue · 30d"
+          label="Net Revenue · 30d"
           value={<Money value={net} currency={currency} />}
           sub={`Gross ${formatAmount(gross)} · profit ${formatAmount(profit)}`}
           tone="accent"
         />
         <Stat
-          label="Transport tax · 30d"
+          label="Transport Tax · 30d"
           value={<Money value={tax} currency={currency} />}
           sub={gross > 0 ? `${effectiveTaxRate.toFixed(1)}% of gross` : "No sales yet"}
           tone="warn"
         />
         <Stat
-          label="Owed to suppliers"
+          label="Owed to Suppliers"
           value={<Money value={totalOwed} currency={currency} />}
           sub={
             balances.length === 0
@@ -213,7 +213,7 @@ export default async function DashboardPage() {
           }
         />
         <Stat
-          label="Stock on hand"
+          label="Stock on Hand"
           value={<Money value={stockValue} currency={currency} />}
           sub={`${formatAmount(totalUnits)} units across ${resources.length} resources`}
         />
@@ -222,7 +222,7 @@ export default async function DashboardPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.55fr_1fr]">
         <Card>
           <CardHeader
-            title="Net revenue"
+            title="Net Revenue"
             subtitle="Last 14 days, after transport tax"
             action={
               <span className="num text-sm font-medium text-accent">
@@ -271,7 +271,7 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader
-            title="Stock on hand"
+            title="Stock on Hand"
             subtitle={`${formatMoney(stockValue, currency)} at current prices`}
             action={
               <Link href="/inventory" className="text-xs text-muted hover:text-ink">
@@ -282,11 +282,11 @@ export default async function DashboardPage() {
           <CardBody className="pt-2">
             {resources.length === 0 ? (
               <EmptyState
-                title="No resources yet"
+                title="No Resources Yet"
                 description="Add your four resource types in Settings."
                 action={
                   <Link href="/settings" className={buttonClass("secondary", "sm")}>
-                    Open settings
+                    Open Settings
                   </Link>
                 }
               />
@@ -325,7 +325,7 @@ export default async function DashboardPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.55fr_1fr]">
         <Card>
           <CardHeader
-            title="Recent sales"
+            title="Recent Sales"
             subtitle="Newest sales first"
             action={
               <Link
@@ -341,11 +341,11 @@ export default async function DashboardPage() {
               <div className="px-5 pb-5">
                 <EmptyState
                   icon={<Truck className="size-6" />}
-                  title="No sales yet"
+                  title="No Sales Yet"
                   description="Plan a sale to see revenue, tax and supplier shares before you post it."
                   action={
                     <Link href="/sales/new" className={buttonClass("primary", "sm")}>
-                      Plan your first sale
+                      Plan Your First Sale
                     </Link>
                   }
                 />
@@ -397,11 +397,11 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader
-            title="Supplier payables"
+            title="Supplier Payables"
             subtitle="Outstanding balance across all time"
             action={
               <Link href="/suppliers" className="text-xs text-muted hover:text-ink">
-                View all
+                View All
               </Link>
             }
           />
@@ -409,11 +409,11 @@ export default async function DashboardPage() {
             {balances.length === 0 ? (
               <EmptyState
                 icon={<Wallet className="size-6" />}
-                title="Nothing owed"
+                title="Nothing Owed"
                 description="Supplier credits appear here when their units are sold."
                 action={
                   <Link href="/suppliers" className={buttonClass("secondary", "sm")}>
-                    Add a supplier
+                    Add a Supplier
                   </Link>
                 }
               />
@@ -451,13 +451,13 @@ export default async function DashboardPage() {
       {showOnboarding ? (
         <Card className="mt-4">
           <CardHeader
-            title="Get set up"
+            title="Get Set Up"
             subtitle={`${doneCount} of ${steps.length} steps complete`}
             action={
               suppliers.length === 0 && deliveryCount === 0 ? (
                 <form action={loadDemoDataAction}>
                   <Button variant="secondary" size="sm" type="submit">
-                    Load sample data
+                    Load Sample Data
                   </Button>
                 </form>
               ) : null

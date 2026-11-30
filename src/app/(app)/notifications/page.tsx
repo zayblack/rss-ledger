@@ -52,7 +52,7 @@ export default async function NotificationsPage({
             {unread > 0 ? (
               <form action={markAllNotificationsReadAction}>
                 <Button type="submit" variant="secondary" size="sm">
-                  Mark all read
+                  Mark All Read
                 </Button>
               </form>
             ) : null}
@@ -67,7 +67,7 @@ export default async function NotificationsPage({
       {notifications.length === 0 ? (
         <EmptyState
           icon={<Bell className="size-5" />}
-          title="No notifications"
+          title="No Notifications"
           description="Low-stock alerts and other events will appear here."
         />
       ) : (
@@ -85,7 +85,7 @@ export default async function NotificationsPage({
                   <form action={markNotificationReadAction}>
                     <input type="hidden" name="id" value={n.id} />
                     <button type="submit" className="text-xs text-accent hover:underline">
-                      Mark read
+                      Mark Read
                     </button>
                   </form>
                 ) : (

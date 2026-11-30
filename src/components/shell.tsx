@@ -39,7 +39,7 @@ const NAV: NavItem[] = [
   { href: "/suppliers", label: "Suppliers", icon: Users },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/import", label: "Import", icon: Package },
-  { href: "/team", label: "Invite sellers", icon: UserCog, ownerOnly: true },
+  { href: "/team", label: "Invite Sellers", icon: UserCog, ownerOnly: true },
   { href: "/audit", label: "Audit", icon: ScrollText, ownerOnly: true },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -211,7 +211,7 @@ export function Shell({
             <form action={logoutAction}>
               <button
                 type="submit"
-                title="Sign out"
+                title="Sign Out"
                 className="grid size-7 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-danger"
               >
                 <LogOut className="size-3.5" />
@@ -233,7 +233,7 @@ export function Shell({
                 type="button"
                 onClick={() => setMenuOpen(true)}
                 className="grid size-11 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
-                aria-label="Open menu"
+                aria-label="Open Menu"
                 aria-expanded={menuOpen}
               >
                 <Menu className="size-5" />
@@ -244,7 +244,7 @@ export function Shell({
               <button
                 type="submit"
                 className="grid size-11 place-items-center rounded-md text-faint hover:text-danger"
-                title="Sign out"
+                title="Sign Out"
               >
                 <LogOut className="size-4" />
               </button>
@@ -266,7 +266,7 @@ export function Shell({
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   className="grid size-11 place-items-center rounded-md text-faint transition-colors hover:bg-surface-2/60 hover:text-ink"
-                  aria-label="Close menu"
+                  aria-label="Close Menu"
                 >
                   <X className="size-5" />
                 </button>
@@ -306,7 +306,7 @@ export function Shell({
                             { id: "workspaces", label: "Workspaces" },
                             { id: "catalog", label: "Catalog" },
                             { id: "security", label: "Security" },
-                            { id: "danger", label: "Danger zone" },
+                            { id: "danger", label: "Danger Zone" },
                           ].map((t) => {
                             const currentTab = searchParams.get("tab") ?? "general";
                             const activeTab = currentTab === t.id;

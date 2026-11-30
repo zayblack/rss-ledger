@@ -7,7 +7,7 @@ import { todayInput } from "@/lib/format";
 import { PageHeader, buttonClass, EmptyState } from "@/components/ui";
 import { Planner } from "./planner";
 
-export const metadata = { title: "Plan sale" };
+export const metadata = { title: "Plan Sale" };
 
 export default async function NewSalePage() {
   const session = await requireSession();
@@ -64,7 +64,7 @@ export default async function NewSalePage() {
   return (
     <>
       <PageHeader
-        title="Plan sale"
+        title="Plan Sale"
         description="Build the sale, pack it into trips, and see tax and supplier shares before posting."
         actions={
           <Link href="/sales" className={buttonClass("ghost", "md")}>
@@ -76,22 +76,22 @@ export default async function NewSalePage() {
       {resources.length === 0 ? (
         <EmptyState
           icon={<Package className="size-6" />}
-          title="No resources configured"
+          title="No Resources Configured"
           description="Add your resource types and prices in Settings before planning a sale."
           action={
             <Link href="/settings" className={buttonClass("primary", "sm")}>
-              Open settings
+              Open Settings
             </Link>
           }
         />
       ) : totalStock === 0 ? (
         <EmptyState
           icon={<Package className="size-6" />}
-          title="No stock on hand"
+          title="No Stock on Hand"
           description="Record a supplier delivery first — the planner draws from real lots so it can credit the right supplier."
           action={
             <Link href="/inventory" className={buttonClass("primary", "sm")}>
-              Record a delivery
+              Record a Delivery
             </Link>
           }
         />

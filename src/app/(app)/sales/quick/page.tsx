@@ -7,7 +7,7 @@ import { todayInput } from "@/lib/format";
 import { PageHeader, buttonClass, EmptyState } from "@/components/ui";
 import { QuickSaleForm } from "./quick-form";
 
-export const metadata = { title: "Quick sale" };
+export const metadata = { title: "Quick Sale" };
 
 export default async function QuickSalePage() {
   const session = await requireSession();
@@ -25,14 +25,14 @@ export default async function QuickSalePage() {
   return (
     <>
       <PageHeader
-        title="Quick sale"
+        title="Quick Sale"
         description="Fast entry for posting a sale from your phone."
         actions={<Link href="/sales" className={buttonClass("ghost", "md")}>Cancel</Link>}
       />
       {resources.length === 0 ? (
-        <EmptyState icon={<Package className="size-6" />} title="No resources configured" description="Add resources in Settings." />
+        <EmptyState icon={<Package className="size-6" />} title="No Resources Configured" description="Add resources in Settings." />
       ) : totalStock === 0 ? (
-        <EmptyState icon={<Package className="size-6" />} title="No stock on hand" description="Record a delivery first." />
+        <EmptyState icon={<Package className="size-6" />} title="No Stock on Hand" description="Record a delivery first." />
       ) : (
         <QuickSaleForm
           resources={resources.map((r) => ({
