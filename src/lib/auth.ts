@@ -24,9 +24,19 @@ export type SessionContext = {
   accountPlan: Plan;
   /** True when a paid subscription has lapsed: data is readable but not writable. */
   readOnly: boolean;
+  /** True when the account's subscription expiry date has passed. */
+  subscriptionExpired: boolean;
   /** Owned workspaces beyond the account limit; they cannot be activated. */
   lockedTenantIds: string[];
-  tenant: { id: string; name: string; currency: string; theme: string; themeAccent: string | null; numberFormat: string; perSalePayments: boolean };
+  tenant: {
+    id: string;
+    name: string;
+    currency: string;
+    theme: string;
+    themeAccent: string | null;
+    numberFormat: string;
+    perSalePayments: boolean;
+  };
   membership: { id: string; role: string };
   sessionId: string;
 };
@@ -103,16 +113,27 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
   // A lapsed paid plan keeps its tier but becomes read-only until renewal.
   const accountPlan = entitlementsFor(rawPlan).plan;
   const readOnly = isReadOnly(rawPlan, session.user.subscriptionStatus, expiresAt);
+  const subscriptionExpired = Boolean(expiresAt && expiresAt.getTime() < Date.now());
   const access = workspaceAccess(memberships, accountPlan, session.user.extraWorkspaces);
 
   const activeId = session.activeTenantId;
   let membership =
     (activeId ? memberships.find((m) => m.tenantId === activeId) : null) ?? memberships[0];
   if (access.lockedTenantIds.includes(membership.tenantId)) {
-    membership =
-      memberships.find(
-        (m) => m.role === "owner" && access.allowedTenantIds.includes(m.tenantId),
-      ) ?? membership;
+    const fallback =
+      memberships.find((m) => m.role === "owner" && access.allowedTenantIds.includes(m.tenantId)) ??
+      membership;
+    if (fallback.tenantId !== membership.tenantId) {
+      // Persist the fallback so the session never keeps pointing at a locked
+      // workspace (which would otherwise need a manual switch after upgrading).
+      await prisma.session
+        .update({
+          where: { id: session.id },
+          data: { activeTenantId: fallback.tenantId },
+        })
+        .catch(() => undefined);
+      membership = fallback;
+    }
   }
 
   // A collaborator in someone else's workspace keeps that workspace's tier.
@@ -137,6 +158,7 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
     plan,
     accountPlan,
     readOnly,
+    subscriptionExpired,
     lockedTenantIds: access.lockedTenantIds,
     tenant: {
       id: membership.tenant.id,

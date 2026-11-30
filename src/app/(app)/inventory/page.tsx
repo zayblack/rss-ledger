@@ -85,23 +85,33 @@ export default async function InventoryPage({
         }
       />
 
-      {flags.added ? <Alert tone="success" className="mb-4">Delivery recorded and added to stock.</Alert> : null}
-      {flags.removed ? <Alert tone="success" className="mb-4">Delivery removed.</Alert> : null}
+      {flags.added ? (
+        <Alert tone="success" className="mb-4">
+          Delivery recorded and added to stock.
+        </Alert>
+      ) : null}
+      {flags.removed ? (
+        <Alert tone="success" className="mb-4">
+          Delivery removed.
+        </Alert>
+      ) : null}
       {flags.demo ? (
         <Alert tone="info" className="mb-4">
           Sample suppliers and deliveries loaded. Plan a sale to see the engine in action.
         </Alert>
       ) : null}
-      {flags.error ? <Alert tone="danger" className="mb-4">{flags.error}</Alert> : null}
+      {flags.error ? (
+        <Alert tone="danger" className="mb-4">
+          {flags.error}
+        </Alert>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {resources.map((resource) => {
           const quantity = stock.get(resource.id) ?? 0;
           const threshold = toNumber(resource.lowStockThreshold);
           const isLow =
-            threshold > 0 &&
-            quantity <= threshold &&
-            (quantity > 0 || deliveries.length > 0);
+            threshold > 0 && quantity <= threshold && (quantity > 0 || deliveries.length > 0);
           return (
             <Card key={resource.id} className="p-4">
               <div className="flex items-center justify-between gap-2">
@@ -177,7 +187,10 @@ export default async function InventoryPage({
         </Card>
 
         <Card>
-          <CardHeader title="Stock Adjustment" subtitle="Manual corrections (damage, recount, loss)." />
+          <CardHeader
+            title="Stock Adjustment"
+            subtitle="Manual corrections (damage, recount, loss)."
+          />
           <CardBody className="pt-3">
             <AdjustmentForm
               resources={resources.map((r) => ({ id: r.id, name: r.name, unitLabel: r.unitLabel }))}
@@ -265,8 +278,7 @@ export default async function InventoryPage({
                     0,
                   );
                   const untouched = delivery.lots.every(
-                    (lot) =>
-                      toNumber(lot.quantityRemaining) === toNumber(lot.quantityReceived),
+                    (lot) => toNumber(lot.quantityRemaining) === toNumber(lot.quantityReceived),
                   );
                   return (
                     <Tr key={delivery.id}>

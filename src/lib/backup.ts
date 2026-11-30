@@ -18,9 +18,7 @@ const safeInt = z
   .int()
   .refine((value) => Number.isSafeInteger(value), "Amount is too large");
 const nonNegative = safeInt.refine((value) => value >= 0, "Amount cannot be negative");
-const dateString = z
-  .string()
-  .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date");
+const dateString = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date");
 const themeString = z.enum([
   "light",
   "dark",
@@ -174,7 +172,11 @@ const tenantSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   currency: z.string().min(1).max(20).optional(),
   theme: themeString.optional(),
-  themeAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().nullable(),
+  themeAccent: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional()
+    .nullable(),
   numberFormat: numberFormatString.optional(),
   perSalePayments: z.boolean().optional(),
 });
@@ -405,9 +407,7 @@ export async function restoreBackup(
         paidAt: new Date(payment.paidAt),
         note: payment.note ?? null,
         voidedAt: payment.voidedAt ? new Date(payment.voidedAt) : null,
-        ...(optionalDate(payment.createdAt)
-          ? { createdAt: optionalDate(payment.createdAt) }
-          : {}),
+        ...(optionalDate(payment.createdAt) ? { createdAt: optionalDate(payment.createdAt) } : {}),
       },
     });
     paymentIdMap.set(payment.id, created.id);
@@ -467,11 +467,7 @@ export async function restoreBackup(
     if (meta.theme && meta.theme !== "custom" && themeTierOk(plan, meta.theme as ThemeId)) {
       tenantData.theme = meta.theme;
     }
-    if (
-      meta.theme === "custom" &&
-      meta.themeAccent &&
-      themeTierOk(plan, "custom" as ThemeId)
-    ) {
+    if (meta.theme === "custom" && meta.themeAccent && themeTierOk(plan, "custom" as ThemeId)) {
       tenantData.theme = "custom";
       tenantData.themeAccent = meta.themeAccent;
     } else if (meta.theme && meta.theme !== "custom") {

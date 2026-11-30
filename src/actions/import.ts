@@ -20,7 +20,10 @@ export async function importResourcesAction(
   const csv = String(formData.get("csv") ?? "").trim();
   if (!csv) return { error: "Paste CSV data first." };
 
-  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = csv
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   if (lines.length === 0) return { error: "No rows found." };
 
   // Skip header row if present.
@@ -29,7 +32,12 @@ export async function importResourcesAction(
     rows = lines.slice(1);
   }
 
-  const parsed: { name: string; unitLabel: string; unitPrice: number; lowStockThreshold: number }[] = [];
+  const parsed: {
+    name: string;
+    unitLabel: string;
+    unitPrice: number;
+    lowStockThreshold: number;
+  }[] = [];
   for (const line of rows) {
     const parts = line.split(",").map((p) => p.trim());
     const name = parts[0];
@@ -53,7 +61,13 @@ export async function importResourcesAction(
     for (const row of parsed) {
       try {
         await tx.resource.create({
-          data: { tenantId, name: row.name, unitLabel: row.unitLabel, unitPrice: row.unitPrice, lowStockThreshold: row.lowStockThreshold },
+          data: {
+            tenantId,
+            name: row.name,
+            unitLabel: row.unitLabel,
+            unitPrice: row.unitPrice,
+            lowStockThreshold: row.lowStockThreshold,
+          },
         });
         created += 1;
       } catch {

@@ -16,10 +16,7 @@ const svg = await readFile(SOURCE);
 // themselves, and an opaque background keeps the icon legible on any wallpaper.
 async function square(size, glyphScale = 1) {
   const glyphSize = Math.round(size * glyphScale);
-  const glyph = await sharp(svg, { density: 512 })
-    .resize(glyphSize, glyphSize)
-    .png()
-    .toBuffer();
+  const glyph = await sharp(svg, { density: 512 }).resize(glyphSize, glyphSize).png().toBuffer();
   const offset = Math.round((size - glyphSize) / 2);
 
   return sharp({

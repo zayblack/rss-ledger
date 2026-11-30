@@ -11,10 +11,7 @@ const level = {
 
 describe("calc.planSale", () => {
   it("packs a single trip", () => {
-    const result = planSale(
-      [{ resourceId: "a", name: "A", quantity: 2, unitPrice: 100 }],
-      level,
-    );
+    const result = planSale([{ resourceId: "a", name: "A", quantity: 2, unitPrice: 100 }], level);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.plan.trips).toHaveLength(1);
@@ -25,10 +22,7 @@ describe("calc.planSale", () => {
   });
 
   it("splits into multiple trips when needed", () => {
-    const result = planSale(
-      [{ resourceId: "a", name: "A", quantity: 5, unitPrice: 300 }],
-      level,
-    );
+    const result = planSale([{ resourceId: "a", name: "A", quantity: 5, unitPrice: 300 }], level);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.plan.trips.length).toBeGreaterThan(1);
@@ -36,10 +30,7 @@ describe("calc.planSale", () => {
   });
 
   it("rejects a unit price above the cargo cap", () => {
-    const result = planSale(
-      [{ resourceId: "a", name: "A", quantity: 1, unitPrice: 2000 }],
-      level,
-    );
+    const result = planSale([{ resourceId: "a", name: "A", quantity: 1, unitPrice: 2000 }], level);
     expect(result.ok).toBe(false);
   });
 

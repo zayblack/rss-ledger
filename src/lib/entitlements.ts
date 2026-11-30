@@ -161,7 +161,9 @@ export class EntitlementError extends Error {
     plan: Plan,
     opts?: { feature?: Feature; limitKey?: LimitKey; message?: string },
   ) {
-    super(opts?.message ?? (code === "feature_locked" ? "Upgrade required." : "Plan limit reached."));
+    super(
+      opts?.message ?? (code === "feature_locked" ? "Upgrade required." : "Plan limit reached."),
+    );
     this.code = code;
     this.plan = plan;
     this.feature = opts?.feature;

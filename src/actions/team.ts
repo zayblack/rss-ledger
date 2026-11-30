@@ -24,7 +24,9 @@ export async function createInviteAction(
   assertWritable(session);
   const tenantId = session.tenant.id;
 
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const tenantName = String(formData.get("tenantName") ?? "").trim();
 
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address." };

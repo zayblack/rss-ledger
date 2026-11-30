@@ -100,9 +100,7 @@ export async function POST(request: Request) {
   // Older checkouts only carried tenantId; resolve their owner below.
   const userId = metadata?.userId;
   const plan = metadata?.plan;
-  const eventId =
-    event.data?.id ??
-    createHash("sha256").update(rawBody).digest("hex");
+  const eventId = event.data?.id ?? createHash("sha256").update(rawBody).digest("hex");
 
   try {
     await prisma.$transaction(
@@ -179,10 +177,7 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     // Duplicate delivery: the transaction already committed the first copy.
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ received: true, duplicate: true });
     }
     console.error("PayMongo webhook failed", error);

@@ -50,9 +50,7 @@ export type SalePlan = {
   warnings: string[];
 };
 
-export type PlanResult =
-  | { ok: true; plan: SalePlan }
-  | { ok: false; error: string };
+export type PlanResult = { ok: true; plan: SalePlan } | { ok: false; error: string };
 
 export function computeTripTax(cargoValue: number, rule: LevelRule): number {
   const percentage = roundBps(cargoValue, rule.taxRateBps);
@@ -103,7 +101,10 @@ export function planSale(lines: PlanLine[], rule: LevelRule): PlanResult {
   while (remaining.some((qty) => qty > 0)) {
     guard += 1;
     if (guard > 5000) {
-      return { ok: false, error: "Could not pack this sale into trips. Check the trading post table." };
+      return {
+        ok: false,
+        error: "Could not pack this sale into trips. Check the trading post table.",
+      };
     }
 
     let cargoValue = 0;
@@ -134,7 +135,11 @@ export function planSale(lines: PlanLine[], rule: LevelRule): PlanResult {
     }
 
     if (items.length === 0) {
-      return { ok: false, error: "Could not fit the remaining units into a trip. Check unit prices and the level cap." };
+      return {
+        ok: false,
+        error:
+          "Could not fit the remaining units into a trip. Check unit prices and the level cap.",
+      };
     }
 
     trips.push({
@@ -172,11 +177,15 @@ export function planSale(lines: PlanLine[], rule: LevelRule): PlanResult {
   }
   const overtaxed = trips.find((trip) => trip.tax >= trip.cargoValue);
   if (overtaxed) {
-    warnings.push(`Tax on trip ${overtaxed.seq} meets or exceeds its cargo value. Check your level table.`);
+    warnings.push(
+      `Tax on trip ${overtaxed.seq} meets or exceeds its cargo value. Check your level table.`,
+    );
   }
   const effectiveTaxRate = percentOf(tax, gross);
   if (effectiveTaxRate >= 40) {
-    warnings.push(`Effective tax is ${effectiveTaxRate.toFixed(1)}% of gross. Double-check the rate for level ${rule.level}.`);
+    warnings.push(
+      `Effective tax is ${effectiveTaxRate.toFixed(1)}% of gross. Double-check the rate for level ${rule.level}.`,
+    );
   }
 
   return {

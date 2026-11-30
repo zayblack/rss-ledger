@@ -13,7 +13,10 @@ export type FormState = { error?: string; success?: string };
 
 const ADJUSTMENT_SUPPLIER_NAME = "Inventory adjustments";
 
-async function getOrCreateAdjustmentSupplier(tx: Prisma.TransactionClient, tenantId: string): Promise<string> {
+async function getOrCreateAdjustmentSupplier(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+): Promise<string> {
   const existing = await tx.supplier.findFirst({
     where: { tenantId, name: ADJUSTMENT_SUPPLIER_NAME },
   });
@@ -52,7 +55,9 @@ export async function recordAdjustmentAction(
 
   const delta = sign === "-" ? -amount : amount;
 
-  const resource = await prisma.resource.findFirst({ where: { id: resourceId, tenantId, archived: false } });
+  const resource = await prisma.resource.findFirst({
+    where: { id: resourceId, tenantId, archived: false },
+  });
   if (!resource) return { error: "Resource not found." };
 
   try {

@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { assertWritable,hashPassword, requireSession, requireManager, requireOwner, verifyPassword } from "@/lib/auth";
+import {
+  assertWritable,
+  hashPassword,
+  requireSession,
+  requireManager,
+  requireOwner,
+  verifyPassword,
+} from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
 import { themeTierOk } from "@/lib/themes";
@@ -149,10 +156,7 @@ type LevelRow = {
   minTax: number;
 };
 
-export async function saveLevelsAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function saveLevelsAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
   assertWritable(session);
   const tenantId = session.tenant.id;
@@ -229,17 +233,25 @@ export async function saveLevelsAction(
   return { success: `Saved ${rows.length} trading post levels.` };
 }
 
-export async function updateThemeAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function updateThemeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
   assertWritable(session);
   const tenantId = session.tenant.id;
   const theme = String(formData.get("theme") ?? "").trim();
   const customAccent = String(formData.get("customAccent") ?? "").trim() || null;
 
-  const allowedThemes = ["light", "dark", "red", "orange", "yellow", "green", "blue", "indigo", "violet", "custom"];
+  const allowedThemes = [
+    "light",
+    "dark",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "indigo",
+    "violet",
+    "custom",
+  ];
   if (!allowedThemes.includes(theme)) return { error: "Unknown theme." };
 
   if (!themeTierOk(session.plan, theme as any)) {
@@ -410,10 +422,7 @@ export async function resetWorkspaceAction(
 
 const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 
-export async function importBackupAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function importBackupAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireOwner();
   assertWritable(session);
   const tenantId = session.tenant.id;

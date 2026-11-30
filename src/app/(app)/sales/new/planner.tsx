@@ -128,7 +128,9 @@ export function Planner({
             ? { name: line.name, need: line.quantity, available }
             : null;
         })
-        .filter((entry): entry is { name: string; need: number; available: number } => entry !== null),
+        .filter(
+          (entry): entry is { name: string; need: number; available: number } => entry !== null,
+        ),
     [lines, resources],
   );
 
@@ -197,9 +199,7 @@ export function Planner({
       <Card>
         <CardBody>
           <p className="text-sm font-medium">No trading post levels configured</p>
-          <p className="mt-1 text-xs text-muted">
-            Add your level table before planning a sale.
-          </p>
+          <p className="mt-1 text-xs text-muted">Add your level table before planning a sale.</p>
           <Link
             href="/settings#levels"
             className="mt-4 inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-[#052a20]"
@@ -292,7 +292,9 @@ export function Planner({
                     <Field label={`Price / ${resource.unitLabel}`}>
                       <Input
                         value={row.unitPrice}
-                        onChange={(event) => updateRow(resource.id, "unitPrice", event.target.value)}
+                        onChange={(event) =>
+                          updateRow(resource.id, "unitPrice", event.target.value)
+                        }
                         inputMode="numeric"
                         className="num"
                         data-resource-id={resource.id}
@@ -301,7 +303,9 @@ export function Planner({
                     </Field>
                     <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:block sm:text-right">
                       <span className="text-[10px] uppercase tracking-wider text-faint">Line</span>
-                      <p className="num text-sm text-ink">{formatMoney(total, currency, numberFormat ?? "full")}</p>
+                      <p className="num text-sm text-ink">
+                        {formatMoney(total, currency, numberFormat ?? "full")}
+                      </p>
                     </div>
                   </div>
                 );
@@ -318,7 +322,9 @@ export function Planner({
               <Alert tone="danger" className="mt-3">
                 Not enough stock:{" "}
                 {stockProblems
-                  .map((problem) => `${problem.name} needs ${problem.need}, have ${problem.available}`)
+                  .map(
+                    (problem) => `${problem.name} needs ${problem.need}, have ${problem.available}`,
+                  )
                   .join(" · ")}
               </Alert>
             ) : null}
@@ -345,7 +351,9 @@ export function Planner({
               </Field>
               {levelRule ? (
                 <div className="rounded-lg border border-line bg-canvas px-3 py-2 text-right">
-                  <p className="text-[10px] uppercase tracking-wider text-faint">Tax on a full trip</p>
+                  <p className="text-[10px] uppercase tracking-wider text-faint">
+                    Tax on a full trip
+                  </p>
                   <p className="num text-sm text-warn">
                     {formatMoney(
                       Math.max(
@@ -382,11 +390,25 @@ export function Planner({
           </div>
 
           <CardBody className="space-y-3 pt-4">
-            <SummaryRow label="Gross Cargo Value" value={money(gross, currency, numberFormat ?? "full")} />
-            <SummaryRow label="Transport Tax" value={money(tax, currency, numberFormat ?? "full")} tone="warn" />
+            <SummaryRow
+              label="Gross Cargo Value"
+              value={money(gross, currency, numberFormat ?? "full")}
+            />
+            <SummaryRow
+              label="Transport Tax"
+              value={money(tax, currency, numberFormat ?? "full")}
+              tone="warn"
+            />
             <div className="h-px bg-line" />
-            <SummaryRow label="Net to You" value={money(net, currency, numberFormat ?? "full")} strong />
-            <SummaryRow label="Supplier Share" value={money(shareTotal, currency, numberFormat ?? "full")} />
+            <SummaryRow
+              label="Net to You"
+              value={money(net, currency, numberFormat ?? "full")}
+              strong
+            />
+            <SummaryRow
+              label="Supplier Share"
+              value={money(shareTotal, currency, numberFormat ?? "full")}
+            />
             <SummaryRow
               label="Your Profit"
               value={money(profit, currency, numberFormat ?? "full")}
@@ -402,8 +424,8 @@ export function Planner({
 
             {viability >= 100 ? (
               <Alert tone="danger">
-                Tax plus supplier shares exceed the sale price. This sale loses money — raise
-                the price or renegotiate the share.
+                Tax plus supplier shares exceed the sale price. This sale loses money — raise the
+                price or renegotiate the share.
               </Alert>
             ) : viability >= 90 ? (
               <Alert tone="warn">
@@ -420,21 +442,23 @@ export function Planner({
                   {shareRows.map((row) => (
                     <div key={row.supplierId} className="flex items-center justify-between text-xs">
                       <span className="truncate text-muted">{row.supplierName}</span>
-                      <span className="num text-ink">{formatMoney(row.amount, currency, numberFormat ?? "full")}</span>
+                      <span className="num text-ink">
+                        {formatMoney(row.amount, currency, numberFormat ?? "full")}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             ) : null}
 
-              <Button
-                type="button"
-                size="lg"
-                className="w-full"
-                disabled={!canSubmit}
-                onClick={submit}
-                data-action="post-sale"
-              >
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              disabled={!canSubmit}
+              onClick={submit}
+              data-action="post-sale"
+            >
               {pending ? "Posting…" : "Confirm & post sale"}
               {!pending ? <ArrowRight className="size-4" /> : null}
             </Button>
@@ -448,13 +472,19 @@ export function Planner({
         <Card>
           <CardHeader
             title="Trip Manifest"
-            subtitle={plan ? `${plan.trips.length} packed trip${plan.trips.length === 1 ? "" : "s"}` : "Nothing packed yet"}
+            subtitle={
+              plan
+                ? `${plan.trips.length} packed trip${plan.trips.length === 1 ? "" : "s"}`
+                : "Nothing packed yet"
+            }
             action={<Sparkles className="size-4 text-faint" />}
           />
           <CardBody className="space-y-2 pt-3">
             {!plan ? (
               <p className="text-xs text-muted">
-                {planned && !planned.ok ? planned.error : "Add at least one resource to pack trips."}
+                {planned && !planned.ok
+                  ? planned.error
+                  : "Add at least one resource to pack trips."}
               </p>
             ) : (
               plan.trips.map((trip) => {
@@ -489,7 +519,9 @@ export function Planner({
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[10px] text-faint">
                       <span>{fill.toFixed(0)}% full</span>
-                      <span className="num">tax {formatMoney(trip.tax, currency, numberFormat ?? "full")}</span>
+                      <span className="num">
+                        tax {formatMoney(trip.tax, currency, numberFormat ?? "full")}
+                      </span>
                     </div>
                   </div>
                 );

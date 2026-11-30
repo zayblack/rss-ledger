@@ -7,10 +7,7 @@ import { Alert, Button, Field, Input, Select } from "@/components/ui";
 type Resource = { id: string; name: string; unitLabel: string };
 
 export function AdjustmentForm({ resources }: { resources: Resource[] }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    recordAdjustmentAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(recordAdjustmentAction, {});
 
   return (
     <form action={action} className="space-y-3">

@@ -25,7 +25,8 @@
     "db:studio": "prisma studio",
     "user:reset-password": "tsx scripts/reset-password.ts",
     "user:set-plan": "tsx scripts/set-plan.ts",
-    "user:set-status": "tsx scripts/set-status.ts"
+    "user:set-status": "tsx scripts/set-status.ts",
+    "smoke": "tsx scripts/smoke-test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

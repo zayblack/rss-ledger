@@ -171,10 +171,7 @@ export default async function SupplierDetailPage({
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr] lg:items-start">
         <div className="space-y-4">
           <Card>
-            <CardHeader
-              title="Statement"
-              subtitle="All time · share basis: gross sale price"
-            />
+            <CardHeader title="Statement" subtitle="All time · share basis: gross sale price" />
             <CardBody className="pt-3">
               <dl className="divide-y divide-line/60 text-xs">
                 <StatementRow label="Units Delivered" value={formatAmount(unitsDelivered)} />
@@ -224,9 +221,7 @@ export default async function SupplierDetailPage({
                     {ledger.map((entry) => {
                       const amount = toNumber(entry.amount);
                       const isPaymentVoidable =
-                        entry.type === "payment" &&
-                        entry.refId &&
-                        !voidedPayments.has(entry.refId);
+                        entry.type === "payment" && entry.refId && !voidedPayments.has(entry.refId);
                       return (
                         <Tr key={entry.id}>
                           <Td className="whitespace-nowrap text-xs text-muted">
@@ -391,9 +386,7 @@ export default async function SupplierDetailPage({
               </thead>
               <tbody>
                 {[...consumptions]
-                  .sort(
-                    (a, b) => b.sale.soldAt.getTime() - a.sale.soldAt.getTime(),
-                  )
+                  .sort((a, b) => b.sale.soldAt.getTime() - a.sale.soldAt.getTime())
                   .slice(0, 30)
                   .map((row) => (
                     <Tr key={row.id}>

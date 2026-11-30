@@ -56,7 +56,10 @@ export default async function AuditPage({
   // Resolve user names.
   const userIds = [...new Set(logs.map((l) => l.userId).filter(Boolean))] as string[];
   const users = userIds.length
-    ? await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } })
+    ? await prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: { id: true, name: true, email: true },
+      })
     : [];
   const userMap = new Map(users.map((u) => [u.id, u]));
 

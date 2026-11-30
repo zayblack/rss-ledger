@@ -28,8 +28,8 @@ export default async function HomePage() {
             <span className="text-accent">Every payout.</span>
           </h1>
           <p className="mt-5 text-sm leading-relaxed text-muted">
-            A private ledger for in-game resource sellers. Pack sales into trips, see the
-            transport tax before you send, and know exactly what each supplier is owed.
+            A private ledger for in-game resource sellers. Pack sales into trips, see the transport
+            tax before you send, and know exactly what each supplier is owed.
           </p>
 
           <ul className="mt-8 space-y-3 text-sm text-muted">

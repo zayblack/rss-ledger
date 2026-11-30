@@ -52,7 +52,10 @@ export default async function ReportsPage({
   if (!canUse(session.plan, "advancedReports")) {
     return (
       <>
-        <PageHeader title="Advanced Reports" description="Profit by resource, supplier, and level." />
+        <PageHeader
+          title="Advanced Reports"
+          description="Profit by resource, supplier, and level."
+        />
         <Card>
           <CardBody>
             <EmptyState
@@ -80,7 +83,13 @@ export default async function ReportsPage({
     prisma.trip.findMany({ where: { sale: saleWhere } }),
     prisma.sale.findMany({
       where: saleWhere,
-      select: { soldAt: true, grossTotal: true, taxTotal: true, netTotal: true, supplierShareTotal: true },
+      select: {
+        soldAt: true,
+        grossTotal: true,
+        taxTotal: true,
+        netTotal: true,
+        supplierShareTotal: true,
+      },
     }),
   ]);
 
@@ -103,7 +112,12 @@ export default async function ReportsPage({
   // Supplier profitability
   const bySupplier = new Map<string, { name: string; qty: number; gross: number; share: number }>();
   for (const c of consumptions) {
-    const cur = bySupplier.get(c.supplierId) ?? { name: c.supplier.name, qty: 0, gross: 0, share: 0 };
+    const cur = bySupplier.get(c.supplierId) ?? {
+      name: c.supplier.name,
+      qty: 0,
+      gross: 0,
+      share: 0,
+    };
     cur.qty += toNumber(c.quantity);
     cur.gross += toNumber(c.quantity) * toNumber(c.unitPrice);
     cur.share += toNumber(c.shareAmount);
@@ -123,7 +137,14 @@ export default async function ReportsPage({
   // 14-day trend
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = startOfDayUtc(13 - i);
-    return { key: d.toISOString().slice(0, 10), label: formatDate(d), gross: 0, tax: 0, net: 0, profit: 0 };
+    return {
+      key: d.toISOString().slice(0, 10),
+      label: formatDate(d),
+      gross: 0,
+      tax: 0,
+      net: 0,
+      profit: 0,
+    };
   });
   const dayIndex = new Map(days.map((d) => [d.key, d]));
   for (const s of postedSales) {
@@ -147,33 +168,58 @@ export default async function ReportsPage({
 
   return (
     <>
-      <PageHeader title="Advanced Reports" description="Where your money comes from and where it goes." />
+      <PageHeader
+        title="Advanced Reports"
+        description="Where your money comes from and where it goes."
+      />
 
       <Card className="mb-4">
         <CardBody className="pt-3">
           <form className="flex flex-wrap items-end gap-3" method="get">
             <label className="text-xs text-muted">
               Period
-              <select name="period" defaultValue={period} className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink">
+              <select
+                name="period"
+                defaultValue={period}
+                className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink"
+              >
                 {periodOptions.map((p) => (
-                  <option key={p.id} value={p.id}>{p.label}</option>
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
                 ))}
               </select>
             </label>
             <label className="text-xs text-muted">
               Customer
-              <input name="customer" defaultValue={customer ?? ""} className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink" placeholder="name" />
+              <input
+                name="customer"
+                defaultValue={customer ?? ""}
+                className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink"
+                placeholder="name"
+              />
             </label>
             <label className="text-xs text-muted">
               Resource
-              <select name="resource" defaultValue={resourceId ?? ""} className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink">
+              <select
+                name="resource"
+                defaultValue={resourceId ?? ""}
+                className="ml-2 rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink"
+              >
                 <option value="">All</option>
                 {resources.map((r) => (
-                  <option key={r.id} value={r.id}>{r.name}</option>
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
                 ))}
               </select>
             </label>
-            <button type="submit" className="rounded-md bg-accent/10 px-3 py-1 text-xs font-medium text-accent">Apply</button>
+            <button
+              type="submit"
+              className="rounded-md bg-accent/10 px-3 py-1 text-xs font-medium text-accent"
+            >
+              Apply
+            </button>
           </form>
         </CardBody>
       </Card>
@@ -208,8 +254,12 @@ export default async function ReportsPage({
                 {[...byResource.entries()].map(([rid, v]) => (
                   <Tr key={rid}>
                     <Td className="text-xs">{resourceMap.get(rid)?.name ?? rid}</Td>
-                    <Td align="right" className="num text-xs">{formatAmount(v.qty)}</Td>
-                    <Td align="right" className="num text-xs">{formatMoney(v.gross, currency)}</Td>
+                    <Td align="right" className="num text-xs">
+                      {formatAmount(v.qty)}
+                    </Td>
+                    <Td align="right" className="num text-xs">
+                      {formatMoney(v.gross, currency)}
+                    </Td>
                   </Tr>
                 ))}
               </tbody>
@@ -247,9 +297,15 @@ export default async function ReportsPage({
                   .map((v) => (
                     <Tr key={v.name}>
                       <Td className="text-xs">{v.name}</Td>
-                      <Td align="right" className="num text-xs">{formatAmount(v.qty)}</Td>
-                      <Td align="right" className="num text-xs">{formatMoney(v.gross, currency)}</Td>
-                      <Td align="right" className="num text-xs">{formatMoney(v.share, currency)}</Td>
+                      <Td align="right" className="num text-xs">
+                        {formatAmount(v.qty)}
+                      </Td>
+                      <Td align="right" className="num text-xs">
+                        {formatMoney(v.gross, currency)}
+                      </Td>
+                      <Td align="right" className="num text-xs">
+                        {formatMoney(v.share, currency)}
+                      </Td>
                     </Tr>
                   ))}
               </tbody>
@@ -287,9 +343,15 @@ export default async function ReportsPage({
                   .map(([level, v]) => (
                     <Tr key={level}>
                       <Td className="text-xs">Level {level}</Td>
-                      <Td align="right" className="num text-xs">{v.trips}</Td>
-                      <Td align="right" className="num text-xs">{formatMoney(v.cargo, currency)}</Td>
-                      <Td align="right" className="num text-xs">{formatMoney(v.tax, currency)}</Td>
+                      <Td align="right" className="num text-xs">
+                        {v.trips}
+                      </Td>
+                      <Td align="right" className="num text-xs">
+                        {formatMoney(v.cargo, currency)}
+                      </Td>
+                      <Td align="right" className="num text-xs">
+                        {formatMoney(v.tax, currency)}
+                      </Td>
                     </Tr>
                   ))}
               </tbody>
@@ -323,9 +385,15 @@ export default async function ReportsPage({
                 {days.map((d) => (
                   <Tr key={d.key}>
                     <Td className="text-xs">{d.label}</Td>
-                    <Td align="right" className="num text-xs">{formatMoney(d.gross, currency)}</Td>
-                    <Td align="right" className="num text-xs">{formatMoney(d.tax, currency)}</Td>
-                    <Td align="right" className="num text-xs">{formatMoney(d.profit, currency)}</Td>
+                    <Td align="right" className="num text-xs">
+                      {formatMoney(d.gross, currency)}
+                    </Td>
+                    <Td align="right" className="num text-xs">
+                      {formatMoney(d.tax, currency)}
+                    </Td>
+                    <Td align="right" className="num text-xs">
+                      {formatMoney(d.profit, currency)}
+                    </Td>
                   </Tr>
                 ))}
               </tbody>

@@ -61,7 +61,11 @@ export function formatAmount(value: number | bigint, format?: NumberFormat): str
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(num);
 }
 
-export function formatMoney(value: number | bigint, currency?: string, format?: NumberFormat): string {
+export function formatMoney(
+  value: number | bigint,
+  currency?: string,
+  format?: NumberFormat,
+): string {
   const amount = formatAmount(value, format);
   return currency ? `${amount} ${currency}` : amount;
 }

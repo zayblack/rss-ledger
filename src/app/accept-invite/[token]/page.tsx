@@ -5,11 +5,7 @@ import { AcceptInviteForm } from "./accept-form";
 
 export const metadata = { title: "Accept Invite" };
 
-export default async function AcceptInvitePage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function AcceptInvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
   const invite = await prisma.invite.findUnique({
@@ -19,8 +15,7 @@ export default async function AcceptInvitePage({
 
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
-  const valid =
-    invite !== null && invite.status === "pending" && invite.expiresAt.getTime() > now;
+  const valid = invite !== null && invite.status === "pending" && invite.expiresAt.getTime() > now;
 
   return (
     <div className="grain flex min-h-dvh items-center justify-center px-5 py-12">

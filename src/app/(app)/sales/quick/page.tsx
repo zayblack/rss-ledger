@@ -14,9 +14,16 @@ export default async function QuickSalePage() {
   const tenantId = session.tenant.id;
 
   const [resources, levels, stockRows] = await Promise.all([
-    prisma.resource.findMany({ where: { tenantId, archived: false }, orderBy: { sortOrder: "asc" } }),
+    prisma.resource.findMany({
+      where: { tenantId, archived: false },
+      orderBy: { sortOrder: "asc" },
+    }),
     prisma.tradingPostLevel.findMany({ where: { tenantId }, orderBy: { level: "asc" } }),
-    prisma.lot.groupBy({ by: ["resourceId"], where: { tenantId }, _sum: { quantityRemaining: true } }),
+    prisma.lot.groupBy({
+      by: ["resourceId"],
+      where: { tenantId },
+      _sum: { quantityRemaining: true },
+    }),
   ]);
 
   const stock = new Map(stockRows.map((r) => [r.resourceId, toNumber(r._sum.quantityRemaining)]));
@@ -27,12 +34,24 @@ export default async function QuickSalePage() {
       <PageHeader
         title="Quick Sale"
         description="Fast entry for posting a sale from your phone."
-        actions={<Link href="/sales" className={buttonClass("ghost", "md")}>Cancel</Link>}
+        actions={
+          <Link href="/sales" className={buttonClass("ghost", "md")}>
+            Cancel
+          </Link>
+        }
       />
       {resources.length === 0 ? (
-        <EmptyState icon={<Package className="size-6" />} title="No Resources Configured" description="Add resources in Settings." />
+        <EmptyState
+          icon={<Package className="size-6" />}
+          title="No Resources Configured"
+          description="Add resources in Settings."
+        />
       ) : totalStock === 0 ? (
-        <EmptyState icon={<Package className="size-6" />} title="No Stock on Hand" description="Record a delivery first." />
+        <EmptyState
+          icon={<Package className="size-6" />}
+          title="No Stock on Hand"
+          description="Record a delivery first."
+        />
       ) : (
         <QuickSaleForm
           resources={resources.map((r) => ({

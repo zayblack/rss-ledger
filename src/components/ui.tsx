@@ -38,7 +38,8 @@ const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-[#052a20] hover:bg-accent/85 shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset]",
+  primary:
+    "bg-accent text-[#052a20] hover:bg-accent/85 shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset]",
   secondary: "border border-line-strong bg-surface-2 text-ink hover:bg-surface-2/70",
   ghost: "text-muted hover:bg-surface-2/60 hover:text-ink",
   danger: "border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20",
@@ -263,7 +264,9 @@ export function Alert({
     accent: "border-accent/25 bg-accent/[0.07] text-accent",
   };
   return (
-    <div className={cn("rounded-lg border px-3 py-2 text-xs leading-relaxed", tones[tone], className)}>
+    <div
+      className={cn("rounded-lg border px-3 py-2 text-xs leading-relaxed", tones[tone], className)}
+    >
       {children}
     </div>
   );

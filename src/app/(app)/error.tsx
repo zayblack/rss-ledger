@@ -24,12 +24,9 @@ export default function Error({
           !
         </span>
       </div>
-      <h2 className="text-lg font-semibold tracking-tight text-ink">
-        Something went wrong
-      </h2>
+      <h2 className="text-lg font-semibold tracking-tight text-ink">Something went wrong</h2>
       <p className="text-sm leading-relaxed text-muted">
-        The page hit an unexpected error. Your data is safe on the server — try
-        again, or reload.
+        The page hit an unexpected error. Your data is safe on the server — try again, or reload.
       </p>
       {error.digest ? (
         <p className="font-mono text-[10px] text-faint">ref: {error.digest}</p>
@@ -38,11 +35,7 @@ export default function Error({
         <Button type="button" onClick={reset}>
           Try Again
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => router.push("/dashboard")}
-        >
+        <Button type="button" variant="ghost" onClick={() => router.push("/dashboard")}>
           Go to dashboard
         </Button>
       </div>

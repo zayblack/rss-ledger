@@ -14,8 +14,7 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "rl:install-dismissed";
 
 export function InstallHint() {
-  const [promptEvent, setPromptEvent] =
-    useState<BeforeInstallPromptEvent | null>(null);
+  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -85,8 +84,7 @@ export function InstallHint() {
             </p>
           ) : (
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Add it to your home screen for faster access and an app-like
-              experience.
+              Add it to your home screen for faster access and an app-like experience.
             </p>
           )}
         </div>

@@ -100,10 +100,7 @@ export default async function DashboardPage() {
   const gross = postedSales.reduce((sum, s) => sum + toNumber(s.grossTotal), 0);
   const tax = postedSales.reduce((sum, s) => sum + toNumber(s.taxTotal), 0);
   const net = postedSales.reduce((sum, s) => sum + toNumber(s.netTotal), 0);
-  const supplierShare = postedSales.reduce(
-    (sum, s) => sum + toNumber(s.supplierShareTotal),
-    0,
-  );
+  const supplierShare = postedSales.reduce((sum, s) => sum + toNumber(s.supplierShareTotal), 0);
   const profit = net - supplierShare;
 
   const supplierById = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
@@ -244,7 +241,9 @@ export default async function DashboardPage() {
                           ? "w-full rounded-t-sm bg-accent/35 transition-colors group-hover:bg-accent/60"
                           : "w-full rounded-t-sm bg-surface-2/50"
                       }
-                      style={{ height: `${day.net > 0 ? Math.max(4, (day.net / chartMax) * 100) : 2}%` }}
+                      style={{
+                        height: `${day.net > 0 ? Math.max(4, (day.net / chartMax) * 100) : 2}%`,
+                      }}
                       title={`${formatDate(day.date)} — ${formatMoney(day.net, currency)}`}
                     />
                   </div>
@@ -261,9 +260,7 @@ export default async function DashboardPage() {
               </span>
               <span>
                 Your profit:{" "}
-                <span className="num font-medium text-accent">
-                  {formatMoney(profit, currency)}
-                </span>
+                <span className="num font-medium text-accent">{formatMoney(profit, currency)}</span>
               </span>
             </div>
           </CardBody>
@@ -298,7 +295,10 @@ export default async function DashboardPage() {
                   const isLow =
                     threshold > 0 && quantity <= threshold && (quantity > 0 || deliveryCount > 0);
                   return (
-                    <div key={resource.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div
+                      key={resource.id}
+                      className="flex items-center justify-between gap-3 py-2.5"
+                    >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-sm text-ink">{resource.name}</span>

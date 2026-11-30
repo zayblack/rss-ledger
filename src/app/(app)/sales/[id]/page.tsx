@@ -100,11 +100,7 @@ export default async function SaleDetailPage({
             <span className="num">{sale.reference}</span>
             <Badge
               tone={
-                sale.status === "posted"
-                  ? "success"
-                  : sale.status === "void"
-                    ? "danger"
-                    : "neutral"
+                sale.status === "posted" ? "success" : sale.status === "void" ? "danger" : "neutral"
               }
             >
               {sale.status}
@@ -122,19 +118,28 @@ export default async function SaleDetailPage({
         }
       />
 
-      {error ? <Alert tone="danger" className="mb-4">{error}</Alert> : null}
+      {error ? (
+        <Alert tone="danger" className="mb-4">
+          {error}
+        </Alert>
+      ) : null}
 
       {sale.status === "void" ? (
         <Alert tone="danger" className="mb-4">
           Voided {sale.voidedAt ? formatDateTime(sale.voidedAt) : ""}
-          {sale.voidReason ? ` — ${sale.voidReason}` : ""}. Stock was restored and supplier
-          credits were reversed.
+          {sale.voidReason ? ` — ${sale.voidReason}` : ""}. Stock was restored and supplier credits
+          were reversed.
         </Alert>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Gross" value={formatMoney(gross, currency)} sub="Cargo value" />
-        <Stat label="Transport Tax" value={formatMoney(tax, currency)} tone="warn" sub={`${percentOf(tax, gross).toFixed(1)}% of gross`} />
+        <Stat
+          label="Transport Tax"
+          value={formatMoney(tax, currency)}
+          tone="warn"
+          sub={`${percentOf(tax, gross).toFixed(1)}% of gross`}
+        />
         <Stat label="Net to You" value={formatMoney(net, currency)} tone="accent" sub="After tax" />
         <Stat
           label="Your Profit"
@@ -210,7 +215,9 @@ export default async function SaleDetailPage({
                         </p>
                       </Link>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="num text-xs text-warn">{formatMoney(row.share, currency)}</span>
+                        <span className="num text-xs text-warn">
+                          {formatMoney(row.share, currency)}
+                        </span>
                         {session.tenant.perSalePayments && sale.status === "posted" ? (
                           paidSuppliers.has(supplierId) ? (
                             <Badge tone="success">Paid</Badge>

@@ -22,10 +22,10 @@ export async function recordDeliveryAction(
   const resourceId = String(formData.get("resourceId") ?? "");
   const quantity = parseAmountInput(formData.get("quantity"));
   const unitCostRaw = formData.get("unitCost");
-  const unitCost = unitCostRaw === null || String(unitCostRaw).trim() === ""
-    ? 0
-    : parseAmountInput(unitCostRaw);
-  if (unitCost === null) return { error: "Unit cost must be a whole number." };  const receivedAt = parseDateInput(String(formData.get("receivedAt") ?? ""));
+  const unitCost =
+    unitCostRaw === null || String(unitCostRaw).trim() === "" ? 0 : parseAmountInput(unitCostRaw);
+  if (unitCost === null) return { error: "Unit cost must be a whole number." };
+  const receivedAt = parseDateInput(String(formData.get("receivedAt") ?? ""));
   const note = String(formData.get("note") ?? "").trim();
 
   if (!supplierId || !resourceId) return { error: "Choose a supplier and a resource." };

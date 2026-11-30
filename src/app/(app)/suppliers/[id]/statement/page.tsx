@@ -6,11 +6,25 @@ import { prisma } from "@/lib/db";
 import { toNumber, formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/format";
 import { PrintButton } from "@/components/print-button";
-import { Card, CardBody, CardHeader, PageHeader, Table, Td, Th, Tr, buttonClass } from "@/components/ui";
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+  Tr,
+  buttonClass,
+} from "@/components/ui";
 
 export const metadata = { title: "Supplier Statement" };
 
-export default async function SupplierStatementPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SupplierStatementPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const session = await requireSession();
   const tenantId = session.tenant.id;
   const currency = session.tenant.currency;
@@ -64,7 +78,10 @@ export default async function SupplierStatementPage({ params }: { params: Promis
                   <Td className="text-xs">{formatDate(r.occurredAt)}</Td>
                   <Td className="text-xs">{r.type}</Td>
                   <Td className="text-xs text-muted">{r.note ?? "—"}</Td>
-                  <Td align="right" className={`num text-xs ${toNumber(r.amount) < 0 ? "text-danger" : "text-ink"}`}>
+                  <Td
+                    align="right"
+                    className={`num text-xs ${toNumber(r.amount) < 0 ? "text-danger" : "text-ink"}`}
+                  >
                     {toNumber(r.amount) > 0 ? "+" : ""}
                     {formatMoney(toNumber(r.amount), currency)}
                   </Td>

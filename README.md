@@ -34,23 +34,24 @@ data** button on an empty workspace.
 
 ## Scripts
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Start the dev server (Turbopack) |
-| `npm run build` | Production build (runs TypeScript) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | Regression checks for money, packing, and references |
-| `npm run icons` | Regenerate PNG app icons from `public/icon.svg` |
-| `npm run install-share` | Share of active sessions launched as an installed app |
-| `npm run db:migrate` | Create and apply a migration in development |
-| `npm run db:deploy` | Apply pending migrations in production |
-| `npm run db:reset` | Drop, re-migrate, and re-seed the database |
-| `npm run db:push` | Prototype-only schema sync — prefer `db:migrate` |
-| `npm run db:seed` | Seed owner, resources, and trading post levels |
-| `npm run db:studio` | Open Prisma Studio |
-| `npm run user:reset-password` | Generate a new password for an account (CLI) |
-| `npm run user:set-plan` | Set an account's plan locally for testing (CLI) |
-| `npm run user:set-status` | Set subscription status locally to test read-only mode (CLI) |
+| Script                        | What it does                                                 |
+| ----------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                 | Start the dev server (Turbopack)                             |
+| `npm run build`               | Production build (runs TypeScript)                           |
+| `npm run typecheck`           | `tsc --noEmit`                                               |
+| `npm run check`               | Regression checks for money, packing, and references         |
+| `npm run icons`               | Regenerate PNG app icons from `public/icon.svg`              |
+| `npm run install-share`       | Share of active sessions launched as an installed app        |
+| `npm run db:migrate`          | Create and apply a migration in development                  |
+| `npm run db:deploy`           | Apply pending migrations in production                       |
+| `npm run db:reset`            | Drop, re-migrate, and re-seed the database                   |
+| `npm run db:push`             | Prototype-only schema sync — prefer `db:migrate`             |
+| `npm run db:seed`             | Seed owner, resources, and trading post levels               |
+| `npm run db:studio`           | Open Prisma Studio                                           |
+| `npm run user:reset-password` | Generate a new password for an account (CLI)                 |
+| `npm run user:set-plan`       | Set an account's plan locally for testing (CLI)              |
+| `npm run user:set-status`     | Set subscription status locally to test read-only mode (CLI) |
+| `npm run smoke`               | End-to-end smoke test (copy DB + test server; see below)     |
 
 ## Testing plans locally
 
@@ -81,6 +82,23 @@ npm run user:set-status -- owner@example.com active   # restore write access
 `SEED_PLAN` accepts `basic`, `mid`, or `premium` (default: `premium` locally, `basic`
 in production). Start from a fresh database when moving down a tier — existing
 workspaces aren't deleted automatically.
+
+## Smoke test (production readiness)
+
+The smoke test drives real server actions over HTTP against a **copy** of a database —
+never run it against live data:
+
+```bash
+cp prisma/prod.db /tmp/opencode/smoke.db
+DATABASE_URL="file:/tmp/opencode/smoke.db" PAYMONGO_WEBHOOK_SECRET=smoketest \
+  npx next start -p 3002 &
+SMOKE_BASE_URL=http://localhost:3002 DATABASE_URL="file:/tmp/opencode/smoke.db" \
+  npm run smoke
+```
+
+It checks invite onboarding and tenant isolation, workspace limits and locking,
+session fallback, signed webhook upgrades, switching, read-only mode and renewal,
+backup export, and workspace deletion. It cleans up its own test records.
 
 ## Switching to Postgres
 

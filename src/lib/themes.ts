@@ -75,7 +75,8 @@ export const THEMES: ThemeDef[] = [
 ];
 
 export function themeTierOk(plan: string, themeId: ThemeId): boolean {
-  const theme = THEMES.find((t) => t.id === themeId) ?? (themeId === "custom" ? { tier: "premium" } : null);
+  const theme =
+    THEMES.find((t) => t.id === themeId) ?? (themeId === "custom" ? { tier: "premium" } : null);
   if (!theme) return false;
   const order = { basic: 0, mid: 1, premium: 2 };
   return (order[plan as keyof typeof order] ?? 0) >= (order[theme.tier as keyof typeof order] ?? 0);

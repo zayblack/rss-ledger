@@ -55,10 +55,13 @@ export default async function SettingsPage({
 
   const ownedCount = memberships.length;
   const accountPlan = session.accountPlan;
-  const extra = (await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { extraWorkspaces: true },
-  }))?.extraWorkspaces ?? 0;
+  const extra =
+    (
+      await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { extraWorkspaces: true },
+      })
+    )?.extraWorkspaces ?? 0;
   const limit = workspaceLimit(accountPlan, extra);
   const canCreate = canCreateWorkspace(accountPlan, ownedCount, extra);
 
@@ -105,10 +108,10 @@ export default async function SettingsPage({
             <CardHeader title="Workspace" subtitle="Name and currency shown across the app." />
             <CardBody className="pt-3">
               <WorkspaceForm
-              name={session.tenant.name}
-              currency={session.tenant.currency}
-              numberFormat={session.tenant.numberFormat}
-            />
+                name={session.tenant.name}
+                currency={session.tenant.currency}
+                numberFormat={session.tenant.numberFormat}
+              />
             </CardBody>
           </Card>
 
@@ -118,7 +121,8 @@ export default async function SettingsPage({
               <p>
                 <span className="text-ink">Gross</span> is the sum of quantity × unit price on the
                 sale. <span className="text-ink">Tax</span> is calculated per packed trip from the
-                trading post table. <span className="text-ink">Net revenue</span> is gross minus tax.
+                trading post table. <span className="text-ink">Net revenue</span> is gross minus
+                tax.
               </p>
               <p>
                 <span className="text-ink">Supplier share</span> is a percentage of the gross sale
@@ -126,8 +130,8 @@ export default async function SettingsPage({
                 <span className="text-ink">profit</span> is net revenue minus supplier shares.
               </p>
               <Alert tone="info">
-                Sales consume the oldest supplier lots first (FIFO). Changing a supplier&apos;s share
-                never rewrites past statements.
+                Sales consume the oldest supplier lots first (FIFO). Changing a supplier&apos;s
+                share never rewrites past statements.
               </Alert>
             </CardBody>
           </Card>
@@ -165,10 +169,7 @@ export default async function SettingsPage({
               {memberships.map((m) => {
                 const locked = session.lockedTenantIds.includes(m.tenantId);
                 return (
-                  <div
-                    key={m.tenantId}
-                    className="rounded-lg border border-line px-3 py-2 text-sm"
-                  >
+                  <div key={m.tenantId} className="rounded-lg border border-line px-3 py-2 text-sm">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-medium text-ink">{m.tenant.name}</p>
@@ -246,7 +247,9 @@ export default async function SettingsPage({
             <Card>
               <CardBody>
                 {levels.length === 0 ? (
-                  <Alert tone="warn">No levels configured. Add at least one before planning a sale.</Alert>
+                  <Alert tone="warn">
+                    No levels configured. Add at least one before planning a sale.
+                  </Alert>
                 ) : null}
                 <LevelsEditor
                   levels={levels.map((level) => ({
@@ -294,8 +297,8 @@ export default async function SettingsPage({
       ) : null}
 
       <p className="mt-8 text-[11px] leading-relaxed text-faint">
-        Posted sales are immutable. To correct a mistake, void the sale from its detail page —
-        stock is restored and supplier credits are reversed automatically.
+        Posted sales are immutable. To correct a mistake, void the sale from its detail page — stock
+        is restored and supplier credits are reversed automatically.
       </p>
     </>
   );

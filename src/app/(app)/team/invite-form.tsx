@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { createInviteAction, type InviteState } from "@/actions/team";import { CopyButton } from "@/components/copy-button";
+import { createInviteAction, type InviteState } from "@/actions/team";
+import { CopyButton } from "@/components/copy-button";
 import { Alert, Button, Field, Input } from "@/components/ui";
 
 export function InviteForm() {

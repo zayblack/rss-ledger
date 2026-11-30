@@ -42,9 +42,7 @@ const saleSchema = z.object({
 });
 
 export type CreateSaleInput = z.infer<typeof saleSchema>;
-export type CreateSaleResult =
-  | { ok: true; id: string }
-  | { ok: false; error: string };
+export type CreateSaleResult = { ok: true; id: string } | { ok: false; error: string };
 
 /**
  * Reads the tenant's existing references and delegates the numbering rule to
@@ -70,9 +68,7 @@ function isReferenceConflict(error: unknown): boolean {
   return Array.isArray(target) ? target.includes("reference") : true;
 }
 
-export async function createSaleAction(
-  input: CreateSaleInput,
-): Promise<CreateSaleResult> {
+export async function createSaleAction(input: CreateSaleInput): Promise<CreateSaleResult> {
   const session = await requireSession();
   assertWritable(session);
   const tenantId = session.tenant.id;
@@ -254,7 +250,8 @@ export async function createSaleAction(
                   quantity: BigInt(take),
                   unitPrice: BigInt(line.unitPrice),
                   shareBps: supplier.shareBps,
-                  shareAmount: BigInt(shareAmount),                },
+                  shareAmount: BigInt(shareAmount),
+                },
               });
 
               credits.set(lot.supplierId, (credits.get(lot.supplierId) ?? 0) + shareAmount);
@@ -486,10 +483,7 @@ export async function markSaleSharePaidAction(formData: FormData): Promise<void>
   } catch (err) {
     // A concurrent click won the race; the unique (saleId, supplierId)
     // constraint keeps a single payment for this share.
-    if (
-      !(err instanceof Prisma.PrismaClientKnownRequestError) ||
-      err.code !== "P2002"
-    ) {
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== "P2002") {
       throw err;
     }
   }

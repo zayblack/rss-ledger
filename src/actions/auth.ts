@@ -51,7 +51,9 @@ async function recordFailedAttempt(keys: string[]): Promise<void> {
 }
 
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
@@ -69,7 +71,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
 
   const attempts = await Promise.all(keys.map((key) => countRecentAttempts(key)));
   const emailAttempts = attempts[0] ?? 0;
-  const ipAttempts = keys.length > 1 ? attempts[1] ?? 0 : 0;
+  const ipAttempts = keys.length > 1 ? (attempts[1] ?? 0) : 0;
 
   if (emailAttempts >= EMAIL_ATTEMPT_LIMIT || ipAttempts >= IP_ATTEMPT_LIMIT) {
     return { error: "Too many sign-in attempts. Try again in a few minutes." };

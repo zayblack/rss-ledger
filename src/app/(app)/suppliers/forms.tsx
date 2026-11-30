@@ -115,10 +115,7 @@ export function PaymentForm({
   currency: string;
   today: string;
 }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(
-    recordPaymentAction,
-    {},
-  );
+  const [state, formAction, pending] = useActionState<FormState, FormData>(recordPaymentAction, {});
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -132,7 +129,10 @@ export function PaymentForm({
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
-      <Field label={`Amount (${currency})`} hint={`Outstanding balance: ${balance.toLocaleString("en-US")}`}>
+      <Field
+        label={`Amount (${currency})`}
+        hint={`Outstanding balance: ${balance.toLocaleString("en-US")}`}
+      >
         <Input name="amount" inputMode="numeric" placeholder="0" required className="num" />
       </Field>
 

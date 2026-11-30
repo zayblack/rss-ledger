@@ -3,7 +3,10 @@ import { ArrowLeft, Bell } from "lucide-react";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { markAllNotificationsReadAction, markNotificationReadAction } from "@/actions/notifications";
+import {
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+} from "@/actions/notifications";
 import {
   Badge,
   Button,
@@ -75,7 +78,9 @@ export default async function NotificationsPage({
           <div className="divide-y divide-line">
             {notifications.map((n) => (
               <div key={n.id} className="flex items-start gap-3 px-5 py-3">
-                <div className={`mt-1 size-2 rounded-full ${n.readAt ? "bg-transparent" : "bg-accent"}`} />
+                <div
+                  className={`mt-1 size-2 rounded-full ${n.readAt ? "bg-transparent" : "bg-accent"}`}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{n.title}</p>
                   {n.body ? <p className="text-xs text-muted">{n.body}</p> : null}
@@ -94,25 +99,31 @@ export default async function NotificationsPage({
               </div>
             ))}
           </div>
-           {total > pageSize ? (
-             <div className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-muted">
-               <span>
-                 Page {page} of {totalPages} · {total} notifications
-               </span>
-               <div className="flex gap-2">
-                 {page > 1 ? (
-                   <Link href={`/notifications?page=${page - 1}`} className={buttonClass("secondary", "sm")}>
-                     Previous
-                   </Link>
-                 ) : null}
-                 {page < totalPages ? (
-                   <Link href={`/notifications?page=${page + 1}`} className={buttonClass("secondary", "sm")}>
-                     Next
-                   </Link>
-                 ) : null}
-               </div>
-             </div>
-           ) : null}
+          {total > pageSize ? (
+            <div className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-muted">
+              <span>
+                Page {page} of {totalPages} · {total} notifications
+              </span>
+              <div className="flex gap-2">
+                {page > 1 ? (
+                  <Link
+                    href={`/notifications?page=${page - 1}`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Previous
+                  </Link>
+                ) : null}
+                {page < totalPages ? (
+                  <Link
+                    href={`/notifications?page=${page + 1}`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Next
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </Card>
       )}
     </>

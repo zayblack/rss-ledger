@@ -6,10 +6,7 @@ export default function Loading() {
       <div className="mb-6 h-7 w-40 animate-pulse rounded-md bg-surface-2/70" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-28 animate-pulse rounded-xl border border-line bg-surface/60"
-          />
+          <div key={i} className="h-28 animate-pulse rounded-xl border border-line bg-surface/60" />
         ))}
       </div>
       <div className="mt-6 h-64 animate-pulse rounded-xl border border-line bg-surface/60" />

@@ -14,18 +14,7 @@ import { THEMES, themeTierOk } from "@/lib/themes";
 import { TEMPLATES, templatesForPlan } from "@/lib/templates";
 import { applyTemplateAction, importBackupAction, resetWorkspaceAction } from "@/actions/settings";
 import { createWorkspaceAction, deleteWorkspaceAction } from "@/actions/workspaces";
-import {
-  Alert,
-  Button,
-  Field,
-  Input,
-  Select,
-  Table,
-  Td,
-  Th,
-  Tr,
-  cn,
-} from "@/components/ui";
+import { Alert, Button, Field, Input, Select, Table, Td, Th, Tr, cn } from "@/components/ui";
 
 export function ThemeForm({
   plan,
@@ -36,10 +25,7 @@ export function ThemeForm({
   currentTheme: string;
   currentAccent: string | null;
 }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(
-    updateThemeAction,
-    {},
-  );
+  const [state, formAction, pending] = useActionState<FormState, FormData>(updateThemeAction, {});
 
   const allowed = THEMES.filter((t) => themeTierOk(plan, t.id));
   const premium = plan === "premium";
@@ -66,7 +52,12 @@ export function ThemeForm({
 
       {premium ? (
         <Field label="Custom Accent Color" hint="Premium only. Hex like #37d6a0.">
-          <Input name="customAccent" defaultValue={currentAccent ?? ""} placeholder="#37d6a0" maxLength={7} />
+          <Input
+            name="customAccent"
+            defaultValue={currentAccent ?? ""}
+            placeholder="#37d6a0"
+            maxLength={7}
+          />
         </Field>
       ) : null}
 
@@ -82,10 +73,7 @@ export function ThemeForm({
 }
 
 function TemplateCard({ template, ok }: { template: (typeof TEMPLATES)[number]; ok: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    applyTemplateAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(applyTemplateAction, {});
   return (
     <div className={`rounded-lg border border-line p-3 ${ok ? "" : "opacity-60"}`}>
       <div className="flex items-center justify-between gap-2">
@@ -121,7 +109,8 @@ export function TemplatePicker({ plan }: { plan: string }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted">
-        Apply a starter setup to this workspace. Replaces resources and trading-post levels; blocked if stock exists.
+        Apply a starter setup to this workspace. Replaces resources and trading-post levels; blocked
+        if stock exists.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {TEMPLATES.map((t) => (
@@ -133,17 +122,14 @@ export function TemplatePicker({ plan }: { plan: string }) {
 }
 
 export function ResetWorkspaceForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    resetWorkspaceAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(resetWorkspaceAction, {});
   return (
     <form action={action} className="space-y-3">
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
       <p className="text-xs text-muted">
-        Permanently deletes all resources, levels, suppliers, stock, sales, and payments for this workspace. Type{" "}
-        <span className="font-mono text-ink">RESET</span> to confirm.
+        Permanently deletes all resources, levels, suppliers, stock, sales, and payments for this
+        workspace. Type <span className="font-mono text-ink">RESET</span> to confirm.
       </p>
       <Field label="Confirmation">
         <Input name="confirm" placeholder="RESET" />
@@ -159,10 +145,7 @@ export function ResetWorkspaceForm() {
 }
 
 export function WorkspaceCreateForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    createWorkspaceAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(createWorkspaceAction, {});
   return (
     <form action={action} className="space-y-3">
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
@@ -181,10 +164,7 @@ export function WorkspaceCreateForm() {
 }
 
 export function WorkspaceDeleteForm({ tenantId }: { tenantId: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    deleteWorkspaceAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(deleteWorkspaceAction, {});
   return (
     <details className="mt-2">
       <summary className="cursor-pointer text-[11px] text-danger hover:underline">
@@ -204,10 +184,7 @@ export function WorkspaceDeleteForm({ tenantId }: { tenantId: string }) {
 }
 
 export function BackupRestoreForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    importBackupAction,
-    {},
-  );
+  const [state, action, pending] = useActionState<FormState, FormData>(importBackupAction, {});
   return (
     <div className="space-y-3">
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
@@ -217,7 +194,8 @@ export function BackupRestoreForm() {
         <a href="/api/backup" className="text-accent hover:underline">
           /api/backup
         </a>
-        . To restore, upload a backup file and type <span className="font-mono text-ink">RESTORE</span>.
+        . To restore, upload a backup file and type{" "}
+        <span className="font-mono text-ink">RESTORE</span>.
       </p>
       <form action={action} className="space-y-3">
         <Field label="Backup File">
@@ -286,12 +264,7 @@ export function PasswordForm() {
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
       <Field label="Current Password">
-        <Input
-          name="currentPassword"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
+        <Input name="currentPassword" type="password" autoComplete="current-password" required />
       </Field>
       <Field label="New Password" hint="At least 8 characters.">
         <Input

@@ -79,7 +79,10 @@ export async function copyTemplateToTenant(
 ) {
   const [resources, levels] = await Promise.all([
     tx.resource.findMany({ where: { tenantId: sourceTenantId }, orderBy: { sortOrder: "asc" } }),
-    tx.tradingPostLevel.findMany({ where: { tenantId: sourceTenantId }, orderBy: { level: "asc" } }),
+    tx.tradingPostLevel.findMany({
+      where: { tenantId: sourceTenantId },
+      orderBy: { level: "asc" },
+    }),
   ]);
 
   if (resources.length === 0 || levels.length === 0) {

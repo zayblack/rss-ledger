@@ -15,14 +15,46 @@ const svg = await readFile("public/icon.svg");
 // Physical pixel sizes (width x height, portrait) and their matching CSS media.
 // Keep this list in sync with the startupImage array in layout.tsx.
 const DEVICES = [
-  { w: 750, h: 1334, media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" },
-  { w: 1125, h: 2436, media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" },
-  { w: 1170, h: 2532, media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" },
-  { w: 1284, h: 2778, media: "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" },
-  { w: 1179, h: 2556, media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" },
-  { w: 1290, h: 2796, media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" },
-  { w: 1536, h: 2048, media: "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" },
-  { w: 2048, h: 2732, media: "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" },
+  {
+    w: 750,
+    h: 1334,
+    media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)",
+  },
+  {
+    w: 1125,
+    h: 2436,
+    media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)",
+  },
+  {
+    w: 1170,
+    h: 2532,
+    media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+  },
+  {
+    w: 1284,
+    h: 2778,
+    media: "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)",
+  },
+  {
+    w: 1179,
+    h: 2556,
+    media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)",
+  },
+  {
+    w: 1290,
+    h: 2796,
+    media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)",
+  },
+  {
+    w: 1536,
+    h: 2048,
+    media: "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)",
+  },
+  {
+    w: 2048,
+    h: 2732,
+    media: "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)",
+  },
 ];
 
 const { mkdir } = await import("node:fs/promises");
@@ -30,10 +62,7 @@ await mkdir(OUT, { recursive: true });
 
 for (const d of DEVICES) {
   const iconSize = Math.round(Math.min(d.w, d.h) * 0.22);
-  const icon = await sharp(svg, { density: 512 })
-    .resize(iconSize, iconSize)
-    .png()
-    .toBuffer();
+  const icon = await sharp(svg, { density: 512 }).resize(iconSize, iconSize).png().toBuffer();
 
   const label = `<svg xmlns="http://www.w3.org/2000/svg" width="${d.w}" height="${d.h}">
     <rect width="100%" height="100%" fill="${BG}"/>

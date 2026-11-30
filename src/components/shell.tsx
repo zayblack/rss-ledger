@@ -158,7 +158,9 @@ export function Shell({
                         type="submit"
                         className={cn(
                           "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors",
-                          w.active ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-surface-2/60 hover:text-ink",
+                          w.active
+                            ? "bg-accent/10 font-medium text-accent"
+                            : "text-muted hover:bg-surface-2/60 hover:text-ink",
                         )}
                       >
                         <span className="truncate">{w.name}</span>

@@ -23,10 +23,7 @@ export function SwUpdate() {
           const installing = reg.installing;
           if (!installing) return;
           installing.addEventListener("statechange", () => {
-            if (
-              installing.state === "installed" &&
-              navigator.serviceWorker.controller
-            ) {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
               setShow(true);
             }
           });

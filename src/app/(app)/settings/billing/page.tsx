@@ -55,11 +55,17 @@ export default async function BillingPage({
 
   const ent = entitlementsFor(session.accountPlan);
   const next = nextPlan(session.accountPlan);
+  const displayedStatus =
+    session.readOnly && session.subscriptionExpired ? "expired" : account.subscriptionStatus;
 
   const usage: { label: string; current: number; limit: number }[] = [
     { label: "Resources", current: resourceCount, limit: ent.limits.resources },
     { label: "Suppliers", current: supplierCount, limit: ent.limits.suppliers },
-    { label: "Sales (This Month)", current: tenant.salesThisMonth, limit: ent.limits.salesPerMonth },
+    {
+      label: "Sales (This Month)",
+      current: tenant.salesThisMonth,
+      limit: ent.limits.salesPerMonth,
+    },
   ];
 
   const featureList = Object.entries(PLAN_FEATURES[ent.plan]) as [string, boolean][];
@@ -106,9 +112,11 @@ export default async function BillingPage({
           <CardBody className="space-y-3 pt-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-ink">{planLabel(session.accountPlan)} plan</p>
+                <p className="text-sm font-medium text-ink">
+                  {planLabel(session.accountPlan)} plan
+                </p>
                 <p className="text-xs text-muted">
-                  Status: <span className="capitalize">{account.subscriptionStatus}</span>
+                  Status: <span className="capitalize">{displayedStatus}</span>
                   {account.subscriptionExpiresAt
                     ? ` · renews ${account.subscriptionExpiresAt.toLocaleDateString()}`
                     : ""}
@@ -168,11 +176,7 @@ export default async function BillingPage({
                 key={feature}
                 className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs"
               >
-                <span
-                  className={
-                    enabled ? "text-accent" : "text-faint"
-                  }
-                >
+                <span className={enabled ? "text-accent" : "text-faint"}>
                   {enabled ? "✓" : "—"}
                 </span>
                 <span className={enabled ? "text-ink" : "text-muted"}>
@@ -185,7 +189,10 @@ export default async function BillingPage({
       </Card>
 
       <Card className="mt-4">
-        <CardHeader title="Plans" subtitle="Upgrade anytime. Downgrading keeps your data, but new records are limited by the lower plan." />
+        <CardHeader
+          title="Plans"
+          subtitle="Upgrade anytime. Downgrading keeps your data, but new records are limited by the lower plan."
+        />
         <CardBody className="pt-3">
           <div className="grid gap-3 md:grid-cols-3">
             {(["basic", "mid", "premium"] as const).map((p) => {
@@ -206,10 +213,15 @@ export default async function BillingPage({
                     {p === "basic" ? "Free Forever" : PLAN_PRICES[p].label}
                   </p>
                   <ul className="mt-3 space-y-1 text-[11px] text-muted">
-                    <li>{limits.resources === Infinity ? "Unlimited" : limits.resources} resources</li>
-                    <li>{limits.suppliers === Infinity ? "Unlimited" : limits.suppliers} suppliers</li>
                     <li>
-                      {limits.salesPerMonth === Infinity ? "Unlimited" : limits.salesPerMonth} sales/mo
+                      {limits.resources === Infinity ? "Unlimited" : limits.resources} resources
+                    </li>
+                    <li>
+                      {limits.suppliers === Infinity ? "Unlimited" : limits.suppliers} suppliers
+                    </li>
+                    <li>
+                      {limits.salesPerMonth === Infinity ? "Unlimited" : limits.salesPerMonth}{" "}
+                      sales/mo
                     </li>
                   </ul>
                   {!isCurrent && p !== "basic" ? (

@@ -18,8 +18,8 @@
   --color-info: #7cb6f5;
   --color-info-soft: #12212f;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -85,7 +85,8 @@
   }
 
   .grain {
-    background-image: radial-gradient(
+    background-image:
+      radial-gradient(
         circle at 15% 20%,
         color-mix(in oklab, var(--color-accent) 10%, transparent),
         transparent 45%
