@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireSession, requireManager } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, toNumber } from "@/lib/money";
 import { parseDateInput } from "@/lib/format";
@@ -82,7 +82,7 @@ export async function recordDeliveryAction(
 }
 
 export async function voidDeliveryAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const deliveryId = String(formData.get("deliveryId") ?? "");
 

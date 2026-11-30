@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Alert, Button } from "@/components/ui";
 
 export default function Error({
@@ -10,6 +11,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
   useEffect(() => {
     // Surface to the console for debugging; never swallow silently.
     console.error(error);
@@ -39,9 +41,7 @@ export default function Error({
         <Button
           type="button"
           variant="ghost"
-          onClick={() => {
-            window.location.href = "/dashboard";
-          }}
+          onClick={() => router.push("/dashboard")}
         >
           Go to dashboard
         </Button>

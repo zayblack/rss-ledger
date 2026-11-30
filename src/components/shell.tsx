@@ -39,7 +39,7 @@ const NAV: NavItem[] = [
   { href: "/suppliers", label: "Suppliers", icon: Users },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/import", label: "Import", icon: Package },
-  { href: "/team", label: "Team", icon: UserCog, ownerOnly: true },
+  { href: "/team", label: "Invite sellers", icon: UserCog, ownerOnly: true },
   { href: "/audit", label: "Audit", icon: ScrollText, ownerOnly: true },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -95,6 +95,7 @@ export function Shell({
 
   // Close the mobile drawer on navigation.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMenuOpen(false);
   }, [pathname]);
 

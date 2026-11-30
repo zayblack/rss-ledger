@@ -4,6 +4,9 @@
  * Plans: basic (free) | mid | premium
  * Enforcement happens in server actions via requireFeature / requireLimit.
  * UI should mirror these checks but never be the sole gate.
+ *
+ * Only features that are actually implemented belong here. Keeping the list
+ * honest matters: the billing page renders it as a promise.
  */
 
 export type Plan = "basic" | "mid" | "premium";
@@ -14,20 +17,9 @@ export function isPlan(value: string): value is Plan {
   return PLANS.includes(value as Plan);
 }
 
-export type Feature =
-  | "advancedReports"
-  | "csvExport"
-  | "pdfExport"
-  | "lowStockAlerts"
-  | "scheduledReports"
-  | "customBrandingName"
-  | "customBrandingFull"
-  | "webhooks"
-  | "apiAccess"
-  | "cloudBackups"
-  | "prioritySupport";
+export type Feature = "advancedReports" | "csvExport" | "lowStockAlerts";
 
-export type LimitKey = "resources" | "suppliers" | "members" | "salesPerMonth";
+export type LimitKey = "resources" | "suppliers" | "salesPerMonth";
 
 export const WORKSPACE_LIMITS: Record<Plan, number> = {
   basic: 1,
@@ -45,51 +37,40 @@ export function canCreateWorkspace(plan: string, ownedCount: number, extra: numb
 }
 
 export const PLAN_LIMITS: Record<Plan, Record<LimitKey, number>> = {
-  basic: { resources: 4, suppliers: 3, members: 1, salesPerMonth: 20 },
-  mid: { resources: 20, suppliers: 20, members: 3, salesPerMonth: Infinity },
-  premium: { resources: Infinity, suppliers: Infinity, members: Infinity, salesPerMonth: Infinity },
+  basic: { resources: 4, suppliers: 3, salesPerMonth: 20 },
+  mid: { resources: 20, suppliers: 20, salesPerMonth: Infinity },
+  premium: { resources: Infinity, suppliers: Infinity, salesPerMonth: Infinity },
 };
 
 export const PLAN_FEATURES: Record<Plan, Record<Feature, boolean>> = {
   basic: {
     advancedReports: false,
     csvExport: false,
-    pdfExport: false,
     lowStockAlerts: false,
-    scheduledReports: false,
-    customBrandingName: false,
-    customBrandingFull: false,
-    webhooks: false,
-    apiAccess: false,
-    cloudBackups: false,
-    prioritySupport: false,
   },
   mid: {
     advancedReports: true,
     csvExport: true,
-    pdfExport: false,
     lowStockAlerts: true,
-    scheduledReports: true,
-    customBrandingName: true,
-    customBrandingFull: false,
-    webhooks: false,
-    apiAccess: false,
-    cloudBackups: false,
-    prioritySupport: false,
   },
   premium: {
     advancedReports: true,
     csvExport: true,
-    pdfExport: true,
     lowStockAlerts: true,
-    scheduledReports: true,
-    customBrandingName: true,
-    customBrandingFull: true,
-    webhooks: true,
-    apiAccess: true,
-    cloudBackups: true,
-    prioritySupport: true,
   },
+};
+
+/** Human-readable labels for the billing page. */
+export const FEATURE_LABELS: Record<Feature, string> = {
+  advancedReports: "Advanced reports",
+  csvExport: "CSV exports",
+  lowStockAlerts: "Low-stock alerts",
+};
+
+export const FEATURE_DESCRIPTIONS: Record<Feature, string> = {
+  advancedReports: "Profit by resource, supplier profitability, and tax by level.",
+  csvExport: "Download suppliers, reports, and ledger data as CSV.",
+  lowStockAlerts: "In-app alerts when a resource drops below its threshold.",
 };
 
 export type TenantEntitlements = {
@@ -138,7 +119,7 @@ export function requireFeature(plan: string, feature: Feature): void {
   if (!canUse(plan, feature)) {
     throw new EntitlementError("feature_locked", entitlementsFor(plan).plan, {
       feature,
-      message: `This feature requires a higher plan. Upgrade to unlock ${feature}.`,
+      message: `This feature requires a higher plan. Upgrade to unlock ${FEATURE_LABELS[feature]}.`,
     });
   }
 }

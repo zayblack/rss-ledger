@@ -23,7 +23,7 @@ model User {
   email           String   @unique
   name            String
   passwordHash    String
-  isPlatformAdmin Boolean  @default(false)
+
   extraWorkspaces Int      @default(0)
   createdAt       DateTime @default(now())
 
@@ -49,7 +49,6 @@ model Tenant {
   billingSubscriptionId String?
   salesThisMonth        Int       @default(0)
   monthResetAt          DateTime?
-  purgeAfter            DateTime? // premium data retained until this date after downgrade
 
   // Theming
   theme                 String    @default("dark") // light | dark | red | orange | ... | custom
@@ -146,7 +145,6 @@ model Supplier {
   tenantId   String
   name       String
   shareBps   Int      @default(5000) // basis points: 5000 = 50.00%
-  shareBasis String   @default("gross") // gross | net (reserved)
   contact    String?
   notes      String?
   archived   Boolean  @default(false)
@@ -243,6 +241,7 @@ model Sale {
   trips        Trip[]
   lines        SaleLine[]
   consumptions LotConsumption[]
+  payments     Payment[]
 
   @@unique([tenantId, reference])
   @@index([tenantId, soldAt])
@@ -336,6 +335,9 @@ model Payment {
   id         String    @id @default(cuid())
   tenantId   String
   supplierId String
+  // Set for per-sale share payments so the sale detail can derive paid status
+  // from the payment itself (including whether it was voided).
+  saleId     String?
   amount     BigInt
   method     String    @default("cash")
   paidAt     DateTime
@@ -345,9 +347,24 @@ model Payment {
 
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   supplier Supplier @relation(fields: [supplierId], references: [id])
+  sale     Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
 
+  @@unique([saleId, supplierId])
   @@index([tenantId, paidAt])
   @@index([tenantId, supplierId])
+}
+
+/// Processed payment-provider events. The primary key is the provider's event
+/// id (or a body hash), making webhook delivery idempotent.
+model BillingEvent {
+  id          String   @id
+  type        String
+  tenantId    String?
+  payload     String?
+  processedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, createdAt])
 }
 
 model Invite {

@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatAmount, formatMoney, toNumber } from "@/lib/money";
+import { canUse } from "@/lib/entitlements";
 import {
   Badge,
   Card,
@@ -71,20 +72,22 @@ export default async function SuppliersPage() {
             title="Your suppliers"
             subtitle={`${suppliers.length} total · ${formatMoney(totalOwed, currency)} outstanding`}
             action={
-              <CsvExportButton
-                filename="suppliers.csv"
-                headers={["Supplier", "Share %", "Units sold", "Earned", "Balance"]}
-                rows={suppliers.map((s) => {
-                  const totals = sold.get(s.id) ?? { units: 0, earned: 0 };
-                  return [
-                    s.name,
-                    (s.shareBps / 100).toFixed(1),
-                    totals.units,
-                    totals.earned,
-                    balances.get(s.id) ?? 0,
-                  ];
-                })}
-              />
+              canUse(session.tenant.plan, "csvExport") ? (
+                <CsvExportButton
+                  filename="suppliers.csv"
+                  headers={["Supplier", "Share %", "Units sold", "Earned", "Balance"]}
+                  rows={suppliers.map((s) => {
+                    const totals = sold.get(s.id) ?? { units: 0, earned: 0 };
+                    return [
+                      s.name,
+                      (s.shareBps / 100).toFixed(1),
+                      totals.units,
+                      totals.earned,
+                      balances.get(s.id) ?? 0,
+                    ];
+                  })}
+                />
+              ) : null
             }
           />
           <div className="mt-3">

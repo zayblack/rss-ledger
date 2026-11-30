@@ -9,7 +9,7 @@ export default function NotFound() {
         Page not found
       </h2>
       <p className="text-sm leading-relaxed text-muted">
-        That route doesn't exist. Head back to the dashboard or sign in.
+        That route does not exist. Head back to the dashboard or sign in.
       </p>
       <div className="flex gap-2">
         <Link href="/dashboard" className={buttonClass("primary", "md")}>

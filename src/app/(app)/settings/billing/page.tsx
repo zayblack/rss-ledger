@@ -10,7 +10,9 @@ import {
   planLabel,
   PLAN_LIMITS,
   PLAN_FEATURES,
+  FEATURE_LABELS,
 } from "@/lib/entitlements";
+import { PLAN_PRICES } from "@/lib/billing";
 import {
   Alert,
   Badge,
@@ -34,11 +36,10 @@ export default async function BillingPage({
   const session = await requireSession();
   const tenantId = session.tenant.id;
 
-  const [tenant, resourceCount, supplierCount, memberCount] = await Promise.all([
+  const [tenant, resourceCount, supplierCount] = await Promise.all([
     prisma.tenant.findUnique({ where: { id: tenantId } }),
     prisma.resource.count({ where: { tenantId, archived: false } }),
     prisma.supplier.count({ where: { tenantId, archived: false } }),
-    prisma.membership.count({ where: { tenantId } }),
   ]);
 
   if (!tenant) return null;
@@ -49,7 +50,6 @@ export default async function BillingPage({
   const usage: { label: string; current: number; limit: number }[] = [
     { label: "Resources", current: resourceCount, limit: ent.limits.resources },
     { label: "Suppliers", current: supplierCount, limit: ent.limits.suppliers },
-    { label: "Members", current: memberCount, limit: ent.limits.members },
     { label: "Sales (this month)", current: tenant.salesThisMonth, limit: ent.limits.salesPerMonth },
   ];
 
@@ -164,7 +164,9 @@ export default async function BillingPage({
                 >
                   {enabled ? "✓" : "—"}
                 </span>
-                <span className={enabled ? "text-ink" : "text-muted"}>{feature}</span>
+                <span className={enabled ? "text-ink" : "text-muted"}>
+                  {FEATURE_LABELS[feature as keyof typeof FEATURE_LABELS] ?? feature}
+                </span>
               </div>
             ))}
           </div>
@@ -172,7 +174,7 @@ export default async function BillingPage({
       </Card>
 
       <Card className="mt-4">
-        <CardHeader title="Plans" subtitle="Upgrade anytime. Downgrade keeps data locked for 90 days." />
+        <CardHeader title="Plans" subtitle="Upgrade anytime. Downgrading keeps your data, but new records are limited by the lower plan." />
         <CardBody className="pt-3">
           <div className="grid gap-3 md:grid-cols-3">
             {(["basic", "mid", "premium"] as const).map((p) => {
@@ -190,12 +192,11 @@ export default async function BillingPage({
                     {isCurrent ? <Badge tone="success">Current</Badge> : null}
                   </div>
                   <p className="mt-1 text-xs text-muted">
-                    {p === "basic" ? "Free forever" : p === "mid" ? "$12 / month" : "$39 / month"}
+                    {p === "basic" ? "Free forever" : PLAN_PRICES[p].label}
                   </p>
                   <ul className="mt-3 space-y-1 text-[11px] text-muted">
                     <li>{limits.resources === Infinity ? "Unlimited" : limits.resources} resources</li>
                     <li>{limits.suppliers === Infinity ? "Unlimited" : limits.suppliers} suppliers</li>
-                    <li>{limits.members === Infinity ? "Unlimited" : limits.members} members</li>
                     <li>
                       {limits.salesPerMonth === Infinity ? "Unlimited" : limits.salesPerMonth} sales/mo
                     </li>

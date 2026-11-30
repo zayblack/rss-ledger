@@ -25,10 +25,11 @@ export default async function SupplierStatementPage({ params }: { params: Promis
   });
 
   let running = 0;
-  const rows = ledger.map((e) => {
-    running += toNumber(e.amount);
-    return { ...e, balance: running };
-  });
+  const rows: Array<(typeof ledger)[number] & { balance: number }> = [];
+  for (const entry of ledger) {
+    running += toNumber(entry.amount);
+    rows.push({ ...entry, balance: running });
+  }
 
   return (
     <>

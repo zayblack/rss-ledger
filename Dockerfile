@@ -13,12 +13,25 @@ RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=builder /app/public ./public
+
+RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
+
+# Install production dependencies only. `prisma` lives in dependencies because
+# the entrypoint runs `prisma migrate deploy` at startup.
+COPY package*.json ./
+COPY prisma ./prisma
+RUN npm ci --omit=dev && npx prisma generate && npm cache clean --force
+
 COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/public ./public
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
-RUN chmod +x ./docker-entrypoint.sh
+
+RUN chmod +x ./docker-entrypoint.sh && chown -R nextjs:nodejs /app
+
+USER nextjs
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1 || exit 1
+
 ENTRYPOINT ["./docker-entrypoint.sh"]

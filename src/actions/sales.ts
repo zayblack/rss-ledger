@@ -7,7 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSession, requireManager } from "@/lib/auth";
 import { planSale, type PlanLine } from "@/lib/calc";
-import { requireLimit, EntitlementError } from "@/lib/entitlements";
+import { canUse, entitlementsFor, EntitlementError } from "@/lib/entitlements";
 import { nextSaleReference } from "@/lib/references";
 import { floorBps, toNumber } from "@/lib/money";
 import { logAudit } from "@/lib/audit";
@@ -25,8 +25,16 @@ const saleSchema = z.object({
     .array(
       z.object({
         resourceId: z.string().min(1),
-        quantity: z.number().int().positive("Quantities must be whole numbers."),
-        unitPrice: z.number().int().positive("Unit prices must be whole numbers."),
+        quantity: z
+          .number()
+          .int()
+          .positive("Quantities must be whole numbers.")
+          .max(Number.MAX_SAFE_INTEGER),
+        unitPrice: z
+          .number()
+          .int()
+          .positive("Unit prices must be whole numbers.")
+          .max(Number.MAX_SAFE_INTEGER),
       }),
     )
     .min(1, "Add at least one resource.")
@@ -77,28 +85,10 @@ export async function createSaleAction(
   const soldAt = parseDateInput(data.soldAt);
   if (!soldAt) return { ok: false, error: "Choose a valid sale date." };
 
-  // Entitlement: monthly sale cap (basic tier).
-  let monthResetPassed = false;
-  let existingMonthResetAt: Date | null = null;
-  try {
-    const tenant = await prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { plan: true, salesThisMonth: true, monthResetAt: true },
-    });
-    const now = new Date();
-    let count = tenant?.salesThisMonth ?? 0;
-    if (tenant?.monthResetAt && tenant.monthResetAt.getTime() <= now.getTime()) {
-      // reset window passed; treat as 0 for this check, persist reset on success
-      monthResetPassed = true;
-      count = 0;
+  for (const line of data.lines) {
+    if (!Number.isSafeInteger(line.quantity * line.unitPrice)) {
+      return { ok: false, error: "That sale total is too large. Reduce the quantity or price." };
     }
-    existingMonthResetAt = tenant?.monthResetAt ?? null;
-    requireLimit(tenant?.plan ?? "basic", "salesPerMonth", count);
-  } catch (err) {
-    if (err instanceof EntitlementError) {
-      return { ok: false, error: err.message };
-    }
-    throw err;
   }
 
   const MAX_ATTEMPTS = 3;
@@ -107,6 +97,41 @@ export async function createSaleAction(
     try {
       const saleId = await prisma.$transaction(
         async (tx) => {
+          // Entitlement: enforce the monthly sale cap atomically. The counter is
+          // reset and incremented in the same transaction as the sale, so two
+          // concurrent posts cannot both claim the last slot.
+          const tenant = await tx.tenant.findUnique({
+            where: { id: tenantId },
+            select: { plan: true, salesThisMonth: true, monthResetAt: true },
+          });
+          if (!tenant) throw new ActionError("Workspace not found.");
+
+          const now = new Date();
+          const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+          await tx.tenant.updateMany({
+            where: {
+              id: tenantId,
+              OR: [{ monthResetAt: null }, { monthResetAt: { lte: now } }],
+            },
+            data: { salesThisMonth: 0, monthResetAt: nextMonth },
+          });
+
+          const entitlement = entitlementsFor(tenant.plan);
+          const limit = entitlement.limits.salesPerMonth;
+          const meter = await tx.tenant.updateMany({
+            where: {
+              id: tenantId,
+              ...(Number.isFinite(limit) ? { salesThisMonth: { lt: limit } } : {}),
+            },
+            data: { salesThisMonth: { increment: 1 }, monthResetAt: nextMonth },
+          });
+          if (meter.count === 0) {
+            throw new EntitlementError("limit_reached", entitlement.plan, {
+              limitKey: "salesPerMonth",
+              message: "You've reached the monthly sale limit for your plan. Upgrade to continue.",
+            });
+          }
+
           const level = await tx.tradingPostLevel.findUnique({
             where: { tenantId_level: { tenantId, level: data.level } },
           });
@@ -297,20 +322,6 @@ export async function createSaleAction(
             },
           });
 
-          // Meter usage for the billing period.
-          const now = new Date();
-          const resetAt =
-            existingMonthResetAt && existingMonthResetAt.getTime() > now.getTime()
-              ? existingMonthResetAt
-              : new Date(now.getFullYear(), now.getMonth() + 1, 1);
-          await tx.tenant.update({
-            where: { id: tenantId },
-            data: {
-              salesThisMonth: monthResetPassed ? 1 : { increment: 1 },
-              monthResetAt: resetAt,
-            },
-          });
-
           await logAudit(tx, {
             tenantId,
             userId: session.user.id,
@@ -329,10 +340,12 @@ export async function createSaleAction(
           const remainingMap = new Map(
             remainingRows.map((row) => [row.resourceId, toNumber(row._sum.quantityRemaining)]),
           );
+          const lowStockAlerts = canUse(session.tenant.plan, "lowStockAlerts");
           for (const resource of resourceMap.values()) {
             const remaining = remainingMap.get(resource.id) ?? 0;
             const threshold = toNumber(resource.lowStockThreshold);
             if (threshold > 0 && remaining <= threshold) {
+              if (!lowStockAlerts) continue;
               // Avoid spamming duplicate unread alerts for the same resource.
               const existing = await tx.notification.findFirst({
                 where: {
@@ -385,6 +398,9 @@ export async function createSaleAction(
       if (error instanceof ActionError) {
         return { ok: false, error: error.message };
       }
+      if (error instanceof EntitlementError) {
+        return { ok: false, error: error.message };
+      }
       if (isReferenceConflict(error) && attempt < MAX_ATTEMPTS) continue;
       console.error("createSaleAction", error);
       return { ok: false, error: "Could not post the sale. Please try again." };
@@ -395,7 +411,7 @@ export async function createSaleAction(
 }
 
 export async function markSaleSharePaidAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const saleId = String(formData.get("saleId") ?? "");
   const supplierId = String(formData.get("supplierId") ?? "");
@@ -413,43 +429,68 @@ export async function markSaleSharePaidAction(formData: FormData): Promise<void>
   const share = consumptions.reduce((s, c) => s + toNumber(c.shareAmount), 0);
   if (share <= 0) redirect(`/sales/${saleId}`);
 
-  const existing = await prisma.supplierLedgerEntry.findFirst({
-    where: { tenantId, supplierId, type: "payment", refType: "sale", refId: saleId },
-  });
-  if (existing) redirect(`/sales/${saleId}`);
+  try {
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.payment.findUnique({
+        where: { saleId_supplierId: { saleId, supplierId } },
+      });
+      if (existing && !existing.voidedAt) return;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.payment.create({
-      data: {
+      const paidAt = new Date();
+      const payment = existing
+        ? await tx.payment.update({
+            where: { id: existing.id },
+            data: {
+              amount: BigInt(share),
+              method: "sale-share",
+              paidAt,
+              note: `Sale ${sale.reference} share`,
+              voidedAt: null,
+            },
+          })
+        : await tx.payment.create({
+            data: {
+              tenantId,
+              supplierId,
+              saleId,
+              amount: BigInt(share),
+              method: "sale-share",
+              paidAt,
+              note: `Sale ${sale.reference} share`,
+            },
+          });
+
+      await tx.supplierLedgerEntry.create({
+        data: {
+          tenantId,
+          supplierId,
+          type: "payment",
+          amount: -BigInt(share),
+          refType: "payment",
+          refId: payment.id,
+          occurredAt: paidAt,
+          note: `Sale ${sale.reference} share paid`,
+        },
+      });
+      await logAudit(tx, {
         tenantId,
-        supplierId,
-        amount: BigInt(share),
-        method: "sale-share",
-        paidAt: new Date(),
-        note: `Sale ${sale.reference} share`,
-      },
+        userId: session.user.id,
+        action: "payment.recorded",
+        entity: "payment",
+        entityId: payment.id,
+        detail: `${share} to ${supplier.name} for ${sale.reference}`,
+      });
     });
-    await tx.supplierLedgerEntry.create({
-      data: {
-        tenantId,
-        supplierId,
-        type: "payment",
-        amount: -BigInt(share),
-        refType: "sale",
-        refId: saleId,
-        occurredAt: new Date(),
-        note: `Sale ${sale.reference} share paid`,
-      },
-    });
-    await logAudit(tx, {
-      tenantId,
-      userId: session.user.id,
-      action: "payment.recorded",
-      entity: "payment",
-      entityId: saleId,
-      detail: `${share} to ${supplier.name} for ${sale.reference}`,
-    });
-  });
+  } catch (err) {
+    // A concurrent click won the race; the unique (saleId, supplierId)
+    // constraint keeps a single payment for this share.
+    if (
+      !(err instanceof Prisma.PrismaClientKnownRequestError) ||
+      err.code !== "P2002"
+    ) {
+      throw err;
+    }
+  }
 
   revalidatePath(`/sales/${saleId}`);
   revalidatePath("/suppliers");
@@ -499,6 +540,35 @@ export async function voidSaleAction(formData: FormData): Promise<void> {
       });
     }
 
+    // Void any per-sale share payments and reverse their ledger entries so the
+    // supplier balance reflects the voided sale.
+    const payments = await tx.payment.findMany({
+      where: { tenantId, saleId: id, voidedAt: null },
+    });
+    for (const payment of payments) {
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: { voidedAt: new Date() },
+      });
+      const paymentEntries = await tx.supplierLedgerEntry.findMany({
+        where: { tenantId, refType: "payment", refId: payment.id, type: "payment" },
+      });
+      for (const entry of paymentEntries) {
+        await tx.supplierLedgerEntry.create({
+          data: {
+            tenantId,
+            supplierId: entry.supplierId,
+            type: "reversal",
+            amount: -entry.amount,
+            refType: "payment",
+            refId: payment.id,
+            occurredAt: new Date(),
+            note: `Voided ${sale.reference}: ${reason}`,
+          },
+        });
+      }
+    }
+
     await tx.sale.update({
       where: { id },
       data: { status: "void", voidedAt: new Date(), voidReason: reason },
@@ -511,16 +581,10 @@ export async function voidSaleAction(formData: FormData): Promise<void> {
       sale.postedAt.getUTCFullYear() === now.getUTCFullYear() &&
       sale.postedAt.getUTCMonth() === now.getUTCMonth()
     ) {
-      const tenant = await tx.tenant.findUnique({
-        where: { id: tenantId },
-        select: { salesThisMonth: true },
+      await tx.tenant.updateMany({
+        where: { id: tenantId, salesThisMonth: { gt: 0 } },
+        data: { salesThisMonth: { decrement: 1 } },
       });
-      if (tenant && tenant.salesThisMonth > 0) {
-        await tx.tenant.update({
-          where: { id: tenantId },
-          data: { salesThisMonth: { decrement: 1 } },
-        });
-      }
     }
 
     await logAudit(tx, {

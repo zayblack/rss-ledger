@@ -110,8 +110,10 @@ password once. Sign in and change it in Settings → Security.
 
 - Supplier share basis is stored as `shareBasis` (default `gross`) so the basis
   can be switched later without rewriting history.
-- Audit log (`AuditLog`) records every mutation.
-- Sign-in attempts are rate-limited per email and per IP to slow brute force.
+- Audit log (`AuditLog`) records key mutations (sales, payments, inventory, settings, billing).
+- Sign-in attempts are rate-limited per email and per IP to slow brute force. Set
+  `TRUST_PROXY=1` when running behind a reverse proxy so the forwarded client IP
+  is used; otherwise only per-email limits apply.
 - `Resource`, `TradingPostLevel`, `Supplier`, etc. are all per-tenant.
 - No customer checkout — sales are logged manually by the seller.
 - Suppliers do not log in; they are records managed by the seller.
@@ -141,5 +143,5 @@ src/app/         routes (Next.js App Router)
 src/actions/     server actions (mutations)
 src/lib/         db, money, calc, format, auth, audit, defaults
 src/components/  UI primitives + shell
-scripts/         check-calc.ts (regression checks), generate-icons.mjs, install-share.ts
+scripts/         generate-icons.mjs, install-share.ts, reset-password.ts
 ```

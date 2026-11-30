@@ -2,11 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { createPaymongoCheckoutSession, type PaidPlan } from "@/lib/billing";
 
 export async function createCheckoutAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
+  const session = await requireOwner();
   const tenantId = session.tenant.id;
 
   const plan = String(formData.get("plan") ?? "") as PaidPlan;

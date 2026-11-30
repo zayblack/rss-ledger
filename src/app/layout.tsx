@@ -35,7 +35,16 @@ export const metadata: Metadata = {
   },
 };
 
-// Dark app: keep the OS/browser chrome dark so the installed PWA doesn't flash\n// a light status bar above a dark interface. viewport-fit=cover lets the layout\n// extend under the notch so the mobile header can pad itself with safe areas.\nexport const viewport: Viewport = {\n  width: "device-width",\n  initialScale: 1,\n  viewportFit: "cover",\n  themeColor: "#070a0e",\n  colorScheme: "dark",\n};
+// Dark app: keep the OS/browser chrome dark so the installed PWA doesn't flash
+// a light status bar above a dark interface. viewport-fit=cover lets the layout
+// extend under the notch so the mobile header can pad itself with safe areas.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070a0e",
+  colorScheme: "dark",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

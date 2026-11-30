@@ -9,7 +9,7 @@ export const SESSION_COOKIE = "rl_session";
 const SESSION_DAYS = 30;
 
 export type SessionContext = {
-  user: { id: string; email: string; name: string; isPlatformAdmin: boolean };
+  user: { id: string; email: string; name: string };
   tenant: { id: string; name: string; currency: string; plan: string; theme: string; themeAccent: string | null; numberFormat: string; perSalePayments: boolean };
   membership: { id: string; role: string };
   sessionId: string;
@@ -107,7 +107,6 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
       id: session.user.id,
       email: session.user.email,
       name: session.user.name,
-      isPlatformAdmin: session.user.isPlatformAdmin,
     },
     tenant: {
       id: membership.tenant.id,

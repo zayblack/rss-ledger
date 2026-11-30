@@ -60,12 +60,12 @@ export default async function SaleDetailPage({
   });
 
   const paidEntries = session.tenant.perSalePayments
-    ? await prisma.supplierLedgerEntry.findMany({
-        where: { tenantId, refType: "sale", refId: sale.id, type: "payment" },
+    ? await prisma.payment.findMany({
+        where: { tenantId, saleId: sale.id, voidedAt: null },
         select: { supplierId: true },
       })
     : [];
-  const paidSuppliers = new Set(paidEntries.map((e) => e.supplierId));
+  const paidSuppliers = new Set(paidEntries.map((entry) => entry.supplierId));
 
   const bySupplier = new Map<
     string,

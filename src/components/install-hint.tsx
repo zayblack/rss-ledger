@@ -23,6 +23,7 @@ export function InstallHint() {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(display-mode: standalone)").matches) return;
     if (localStorage.getItem(DISMISS_KEY) === "1") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHidden(true);
       return;
     }

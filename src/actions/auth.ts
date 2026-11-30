@@ -1,5 +1,6 @@
 "use server";
 
+import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -13,14 +14,27 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 const EMAIL_ATTEMPT_LIMIT = 8;
 const IP_ATTEMPT_LIMIT = 30;
 
+/**
+ * Resolve the client IP for rate limiting.
+ *
+ * `x-forwarded-for` is client-controlled unless a trusted proxy overwrites it.
+ * Only read it when TRUST_PROXY is explicitly enabled; otherwise fall back to
+ * per-email limiting so a spoofed header cannot bypass the IP throttle.
+ */
 async function clientIp(): Promise<string | null> {
+  const trustProxy = process.env.TRUST_PROXY === "1" || process.env.TRUST_PROXY === "true";
+  if (!trustProxy) return null;
+
   const headerList = await headers();
   const forwarded = headerList.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    for (const part of forwarded.split(",")) {
+      const candidate = part.trim();
+      if (candidate && isIP(candidate)) return candidate;
+    }
   }
-  return headerList.get("x-real-ip")?.trim() || null;
+  const realIp = headerList.get("x-real-ip")?.trim();
+  return realIp && isIP(realIp) ? realIp : null;
 }
 
 async function countRecentAttempts(key: string): Promise<number> {

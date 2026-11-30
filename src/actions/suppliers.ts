@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireSession, requireManager } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { requireLimit, EntitlementError } from "@/lib/entitlements";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
@@ -15,7 +15,7 @@ export async function createSupplierAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
 
   const name = String(formData.get("name") ?? "").trim();
@@ -64,7 +64,7 @@ export async function updateSupplierAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
 
@@ -85,9 +85,19 @@ export async function updateSupplierAction(
   });
   if (clash) return { error: "Another supplier already uses that name." };
 
-  await prisma.supplier.update({
-    where: { id },
-    data: { name, shareBps, contact: contact || null, notes: notes || null },
+  await prisma.$transaction(async (tx) => {
+    await tx.supplier.update({
+      where: { id },
+      data: { name, shareBps, contact: contact || null, notes: notes || null },
+    });
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "supplier.updated",
+      entity: "supplier",
+      entityId: id,
+      detail: `${name} · ${shareBps} bps`,
+    });
   });
 
   revalidatePath("/suppliers");
@@ -99,7 +109,7 @@ export async function recordPaymentAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
 
   const supplierId = String(formData.get("supplierId") ?? "");
@@ -169,7 +179,7 @@ export async function recordPaymentAction(
 }
 
 export async function voidPaymentAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
   const supplierId = String(formData.get("supplierId") ?? "");

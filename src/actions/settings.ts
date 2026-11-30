@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
 import { themeTierOk } from "@/lib/themes";
 import { templateById, templatesForPlan } from "@/lib/templates";
+import { backupSchema, restoreBackup } from "@/lib/backup";
 
 export type FormState = { error?: string; success?: string };
 
@@ -15,7 +16,7 @@ export async function updateWorkspaceAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireOwner();
   const name = String(formData.get("name") ?? "").trim();
   const currency = String(formData.get("currency") ?? "").trim();
   const numberFormatRaw = String(formData.get("numberFormat") ?? "").trim();
@@ -24,9 +25,19 @@ export async function updateWorkspaceAction(
   if (name.length < 2) return { error: "Workspace name is too short." };
   if (currency.length < 1 || currency.length > 20) return { error: "Enter a currency label." };
 
-  await prisma.tenant.update({
-    where: { id: session.tenant.id },
-    data: { name, currency, numberFormat },
+  await prisma.$transaction(async (tx) => {
+    await tx.tenant.update({
+      where: { id: session.tenant.id },
+      data: { name, currency, numberFormat },
+    });
+    await logAudit(tx, {
+      tenantId: session.tenant.id,
+      userId: session.user.id,
+      action: "workspace.updated",
+      entity: "tenant",
+      entityId: session.tenant.id,
+      detail: `${name} · ${currency} · ${numberFormat}`,
+    });
   });
 
   revalidatePath("/");
@@ -85,7 +96,7 @@ export async function updateResourceAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
 
@@ -107,9 +118,19 @@ export async function updateResourceAction(
   });
   if (clash) return { error: "Another resource already uses that name." };
 
-  await prisma.resource.update({
-    where: { id },
-    data: { name, unitLabel, unitPrice, lowStockThreshold: threshold },
+  await prisma.$transaction(async (tx) => {
+    await tx.resource.update({
+      where: { id },
+      data: { name, unitLabel, unitPrice, lowStockThreshold: threshold },
+    });
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "resource.updated",
+      entity: "resource",
+      entityId: id,
+      detail: `${name} · ${unitPrice} per ${unitLabel} · threshold ${threshold}`,
+    });
   });
 
   revalidatePath("/");
@@ -209,7 +230,7 @@ export async function updateThemeAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
   const theme = String(formData.get("theme") ?? "").trim();
   const customAccent = String(formData.get("customAccent") ?? "").trim() || null;
@@ -228,9 +249,19 @@ export async function updateThemeAction(
     }
   }
 
-  await prisma.tenant.update({
-    where: { id: tenantId },
-    data: { theme, themeAccent: theme === "custom" ? customAccent : null },
+  await prisma.$transaction(async (tx) => {
+    await tx.tenant.update({
+      where: { id: tenantId },
+      data: { theme, themeAccent: theme === "custom" ? customAccent : null },
+    });
+    await logAudit(tx, {
+      tenantId,
+      userId: session.user.id,
+      action: "theme.updated",
+      entity: "tenant",
+      entityId: tenantId,
+      detail: theme,
+    });
   });
 
   revalidatePath("/");
@@ -242,7 +273,7 @@ export async function applyTemplateAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
 
   const templateId = String(formData.get("templateId") ?? "").trim();
@@ -371,6 +402,8 @@ export async function resetWorkspaceAction(
   return { success: "Workspace reset." };
 }
 
+const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+
 export async function importBackupAction(
   _prev: FormState,
   formData: FormData,
@@ -381,207 +414,39 @@ export async function importBackupAction(
   const file = formData.get("file");
   if (confirm !== "RESTORE") return { error: "Type RESTORE to confirm." };
   if (!file || !(file instanceof File)) return { error: "Choose a backup file." };
+  if (file.size > MAX_BACKUP_BYTES) {
+    return { error: "That backup is too large. The limit is 10 MB." };
+  }
 
-  let backup: any;
+  let raw: unknown;
   try {
-    const text = await file.text();
-    backup = JSON.parse(text);
+    raw = JSON.parse(await file.text());
   } catch {
     return { error: "Invalid JSON file." };
   }
-  if (!backup || backup.version !== 1) return { error: "Unsupported backup version." };
+
+  const parsed = backupSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const path = issue?.path.length ? issue.path.join(".") : "backup";
+    return { error: `Invalid backup at ${path}: ${issue?.message ?? "unknown error"}.` };
+  }
 
   try {
-    await prisma.$transaction(async (tx) => {
-      // Clear existing data.
-      await tx.lotConsumption.deleteMany({ where: { sale: { tenantId } } });
-      await tx.trip.deleteMany({ where: { sale: { tenantId } } });
-      await tx.saleLine.deleteMany({ where: { sale: { tenantId } } });
-      await tx.sale.deleteMany({ where: { tenantId } });
-      await tx.supplierLedgerEntry.deleteMany({ where: { tenantId } });
-      await tx.payment.deleteMany({ where: { tenantId } });
-      await tx.lot.deleteMany({ where: { tenantId } });
-      await tx.delivery.deleteMany({ where: { tenantId } });
-      await tx.resource.deleteMany({ where: { tenantId } });
-      await tx.tradingPostLevel.deleteMany({ where: { tenantId } });
-      await tx.supplier.deleteMany({ where: { tenantId, isSystem: false } });
-
-      // Restore resources & levels.
-      for (const r of backup.resources ?? []) {
-        await tx.resource.create({
-          data: {
-            tenantId,
-            name: r.name,
-            unitLabel: r.unitLabel,
-            unitPrice: BigInt(r.unitPrice ?? 0),
-            lowStockThreshold: BigInt(r.lowStockThreshold ?? 0),
-            archived: Boolean(r.archived),
-          },
+    await prisma.$transaction(
+      async (tx) => {
+        await restoreBackup(tx, tenantId, parsed.data);
+        await logAudit(tx, {
+          tenantId,
+          userId: session.user.id,
+          action: "backup.imported",
+          entity: "tenant",
+          entityId: tenantId,
+          detail: "Backup restored.",
         });
-      }
-      for (const l of backup.levels ?? []) {
-        await tx.tradingPostLevel.create({
-          data: {
-            tenantId,
-            level: l.level,
-            maxCargoValue: BigInt(l.maxCargoValue ?? 0),
-            taxRateBps: l.taxRateBps ?? 0,
-            flatFee: BigInt(l.flatFee ?? 0),
-            minTax: BigInt(l.minTax ?? 0),
-          },
-        });
-      }
-      // Suppliers.
-      const supplierIdMap = new Map<string, string>();
-      for (const s of backup.suppliers ?? []) {
-        const created = await tx.supplier.create({
-          data: {
-            tenantId,
-            name: s.name,
-            shareBps: s.shareBps ?? 0,
-            shareBasis: s.shareBasis ?? "gross",
-            contact: s.contact ?? null,
-            notes: s.notes ?? null,
-            archived: Boolean(s.archived),
-            isSystem: Boolean(s.isSystem),
-          },
-        });
-        supplierIdMap.set(s.id, created.id);
-      }
-      // Deliveries + lots.
-      const deliveryIdMap = new Map<string, string>();
-      const lotIdMap = new Map<string, string>();
-      for (const d of backup.deliveries ?? []) {
-        const created = await tx.delivery.create({
-          data: {
-            tenantId,
-            supplierId: supplierIdMap.get(d.supplierId) ?? d.supplierId,
-            resourceId: d.resourceId,
-            quantity: BigInt(d.quantity ?? 0),
-            unitCost: BigInt(d.unitCost ?? 0),
-            receivedAt: new Date(d.receivedAt),
-            note: d.note ?? null,
-          },
-        });
-        deliveryIdMap.set(d.id, created.id);
-      }
-      for (const l of backup.lots ?? []) {
-        const created = await tx.lot.create({
-          data: {
-            tenantId,
-            deliveryId: deliveryIdMap.get(l.deliveryId) ?? l.deliveryId,
-            supplierId: supplierIdMap.get(l.supplierId) ?? l.supplierId,
-            resourceId: l.resourceId,
-            quantityReceived: BigInt(l.quantityReceived ?? 0),
-            quantityRemaining: BigInt(l.quantityRemaining ?? 0),
-            receivedAt: new Date(l.receivedAt),
-          },
-        });
-        lotIdMap.set(l.id, created.id);
-      }
-      // Sales.
-      for (const s of backup.sales ?? []) {
-        const sale = await tx.sale.create({
-          data: {
-            tenantId,
-            reference: s.reference,
-            customerName: s.customerName,
-            soldAt: new Date(s.soldAt),
-            notes: s.notes ?? null,
-            status: s.status ?? "posted",
-            grossTotal: BigInt(s.grossTotal ?? 0),
-            taxTotal: BigInt(s.taxTotal ?? 0),
-            netTotal: BigInt(s.netTotal ?? 0),
-            supplierShareTotal: BigInt(s.supplierShareTotal ?? 0),
-            voidedAt: s.voidedAt ? new Date(s.voidedAt) : null,
-            voidReason: s.voidReason ?? null,
-          },
-        });
-        for (const ln of s.lines ?? []) {
-          await tx.saleLine.create({
-            data: {
-              saleId: sale.id,
-              resourceId: ln.resourceId,
-              quantity: BigInt(ln.quantity ?? 0),
-              unitPrice: BigInt(ln.unitPrice ?? 0),
-              lineTotal: BigInt(ln.lineTotal ?? 0),
-            },
-          });
-        }
-        for (const t of s.trips ?? []) {
-          await tx.trip.create({
-            data: {
-              saleId: sale.id,
-              seq: t.seq,
-              level: t.level,
-              capacity: BigInt(t.capacity ?? 0),
-              cargoValue: BigInt(t.cargoValue ?? 0),
-              tax: BigInt(t.tax ?? 0),
-            },
-          });
-        }
-        for (const c of s.consumptions ?? []) {
-          await tx.lotConsumption.create({
-            data: {
-              saleId: sale.id,
-              saleLineId: c.saleLineId,
-              lotId: lotIdMap.get(c.lotId) ?? c.lotId,
-              supplierId: supplierIdMap.get(c.supplierId) ?? c.supplierId,
-              quantity: BigInt(c.quantity ?? 0),
-              unitPrice: BigInt(c.unitPrice ?? 0),
-              shareBps: c.shareBps ?? 0,
-              shareAmount: BigInt(c.shareAmount ?? 0),
-            },
-          });
-        }
-      }
-      // Ledger.
-      for (const e of backup.ledger ?? []) {
-        await tx.supplierLedgerEntry.create({
-          data: {
-            tenantId,
-            supplierId: supplierIdMap.get(e.supplierId) ?? e.supplierId,
-            type: e.type,
-            amount: BigInt(e.amount ?? 0),
-            refType: e.refType ?? null,
-            refId: e.refId ?? null,
-            occurredAt: new Date(e.occurredAt),
-            note: e.note ?? null,
-          },
-        });
-      }
-      // Payments.
-      for (const p of backup.payments ?? []) {
-        await tx.payment.create({
-          data: {
-            tenantId,
-            supplierId: supplierIdMap.get(p.supplierId) ?? p.supplierId,
-            amount: BigInt(p.amount ?? 0),
-            method: p.method ?? "cash",
-            paidAt: new Date(p.paidAt),
-            note: p.note ?? null,
-            voidedAt: p.voidedAt ? new Date(p.voidedAt) : null,
-          },
-        });
-      }
-
-      await logAudit(tx, {
-        tenantId,
-        userId: session.user.id,
-        action: "backup.imported",
-        entity: "tenant",
-        entityId: tenantId,
-        detail: "Backup restored.",
-      });
-    });
-
-    await prisma.tenant.update({
-      where: { id: tenantId },
-      data: {
-        numberFormat: backup.tenant?.numberFormat ?? "full",
-        theme: backup.tenant?.theme ?? "dark",
       },
-    });
+      { timeout: 60_000, maxWait: 10_000 },
+    );
 
     revalidatePath("/");
     revalidatePath("/dashboard");
@@ -590,13 +455,14 @@ export async function importBackupAction(
     revalidatePath("/suppliers");
     revalidatePath("/sales");
     return { success: "Backup restored." };
-  } catch (err: any) {
-    return { error: err?.message ?? "Import failed." };
+  } catch (err) {
+    console.error("importBackupAction", err);
+    return { error: err instanceof Error ? err.message : "Import failed." };
   }
 }
 
 export async function loadDemoDataAction(): Promise<void> {
-  const session = await requireSession();
+  const session = await requireManager();
   const tenantId = session.tenant.id;
 
   const supplierCount = await prisma.supplier.count({ where: { tenantId } });

@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+coverage
+prisma/dev.db
+prisma/dev.db-journal
+package-lock.json
+public/splash
+public/*.png

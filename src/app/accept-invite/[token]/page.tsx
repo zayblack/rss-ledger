@@ -17,8 +17,10 @@ export default async function AcceptInvitePage({
     include: { tenant: true },
   });
 
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
   const valid =
-    invite !== null && invite.status === "pending" && invite.expiresAt.getTime() > Date.now();
+    invite !== null && invite.status === "pending" && invite.expiresAt.getTime() > now;
 
   return (
     <div className="grain flex min-h-dvh items-center justify-center px-5 py-12">
