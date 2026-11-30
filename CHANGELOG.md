@@ -132,6 +132,15 @@ refer to commit dates (2026).
 - Settings and billing pages now present one account-level plan; added tests for workspace
   limits, plan precedence and expiry.
 
+### Workspace limits and lapsed-subscription read-only mode (2026-11-30)
+- Workspaces beyond the account limit are locked: the oldest owned workspaces stay usable,
+  locked ones show an upgrade hint and cannot be switched to. Collaborators are unaffected.
+- Added a delete-workspace action (owner-only, `DELETE` confirmation, cannot remove the last
+  workspace) so accounts can get back under their limit without upgrading.
+- A lapsed paid subscription (`past_due`, `canceled`, `expired` or past expiry) keeps its tier
+  but makes the account read-only: pages remain viewable, all mutations are blocked, and a
+  renewal banner links to billing. Basic accounts never lock. Billing and auth stay usable.
+
 ### UI copy: title case for short labels (2026-11-30)
 - Page/card titles, field and table labels, buttons, badges, nav items and stats now use
   standard title case (e.g. "Billing & Plan", "How the Money Works"). Sentences, hints,

@@ -78,9 +78,11 @@ export default async function BillingPage({
 
       {sp.error ? (
         <Alert tone="danger" className="mb-4">
-          {sp.error === "checkout-failed"
-            ? "Could not start checkout. Please try again."
-            : "Something went wrong."}
+          {sp.error === "read-only"
+            ? "Your subscription has lapsed. Your data is read-only until you renew."
+            : sp.error === "checkout-failed"
+              ? "Could not start checkout. Please try again."
+              : "Something went wrong."}
         </Alert>
       ) : null}
       {sp.canceled ? (

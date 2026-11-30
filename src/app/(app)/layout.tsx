@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Shell } from "@/components/shell";
@@ -36,6 +37,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       workspaces={workspaces}
     >
       <DisplayModeReporter />
+      {session.readOnly ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-xs text-warn">
+          <span>Your subscription has lapsed. Your data is read-only until you renew.</span>
+          <Link href="/settings/billing" className="font-medium underline">
+            Renew Plan
+          </Link>
+        </div>
+      ) : null}
       {children}
     </Shell>
   );

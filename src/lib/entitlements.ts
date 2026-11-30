@@ -55,6 +55,41 @@ export function canCreateWorkspace(plan: string, ownedCount: number, extra: numb
   return ownedCount < workspaceLimit(plan, extra);
 }
 
+type WorkspaceMembership = { tenantId: string; role: string; createdAt?: Date };
+
+/**
+ * Partition a user's memberships into usable and over-limit owned workspaces.
+ * The oldest owned workspaces stay usable; anything beyond the account limit is
+ * locked until the user upgrades or deletes it. Collaborators are never locked.
+ */
+export function workspaceAccess(
+  memberships: WorkspaceMembership[],
+  plan: string,
+  extra: number = 0,
+): { limit: number; allowedTenantIds: string[]; lockedTenantIds: string[] } {
+  const limit = workspaceLimit(plan, extra);
+  const owned = memberships
+    .filter((m) => m.role === "owner")
+    .slice()
+    .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0));
+  return {
+    limit,
+    allowedTenantIds: owned.slice(0, limit).map((m) => m.tenantId),
+    lockedTenantIds: owned.slice(limit).map((m) => m.tenantId),
+  };
+}
+
+/** A paid account with no current subscription is read-only until it renews. */
+export function isReadOnly(plan: string, status: string, expiresAt: Date | null): boolean {
+  const safe = entitlementsFor(plan).plan;
+  if (safe === "basic") return false;
+  if (["past_due", "canceled", "expired"].includes(status)) return true;
+  return Boolean(expiresAt && expiresAt.getTime() < Date.now());
+}
+
+export const READ_ONLY_MESSAGE =
+  "Your subscription has lapsed. Your data is read-only until you renew your plan.";
+
 export const PLAN_LIMITS: Record<Plan, Record<LimitKey, number>> = {
   basic: { resources: 4, suppliers: 3, salesPerMonth: 20 },
   mid: { resources: 20, suppliers: 20, salesPerMonth: Infinity },

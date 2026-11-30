@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { requireSession, requireManager } from "@/lib/auth";
+import { assertWritable, requireSession, requireManager } from "@/lib/auth";
 import { planSale, type PlanLine } from "@/lib/calc";
 import { canUse, entitlementsFor, EntitlementError } from "@/lib/entitlements";
 import { nextSaleReference } from "@/lib/references";
@@ -74,6 +74,7 @@ export async function createSaleAction(
   input: CreateSaleInput,
 ): Promise<CreateSaleResult> {
   const session = await requireSession();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const parsed = saleSchema.safeParse(input);
@@ -412,6 +413,7 @@ export async function createSaleAction(
 
 export async function markSaleSharePaidAction(formData: FormData): Promise<void> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const saleId = String(formData.get("saleId") ?? "");
   const supplierId = String(formData.get("supplierId") ?? "");
@@ -499,6 +501,7 @@ export async function markSaleSharePaidAction(formData: FormData): Promise<void>
 
 export async function voidSaleAction(formData: FormData): Promise<void> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
@@ -613,6 +616,7 @@ export async function voidSaleAction(formData: FormData): Promise<void> {
 
 export async function deleteDraftAction(formData: FormData): Promise<void> {
   const session = await requireSession();
+  assertWritable(session);
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/sales");
 

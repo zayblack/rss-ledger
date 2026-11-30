@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireManager } from "@/lib/auth";
+import { assertWritable, requireManager } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { requireLimit, EntitlementError } from "@/lib/entitlements";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
@@ -16,6 +16,7 @@ export async function createSupplierAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const name = String(formData.get("name") ?? "").trim();
@@ -65,6 +66,7 @@ export async function updateSupplierAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
 
@@ -110,6 +112,7 @@ export async function recordPaymentAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const supplierId = String(formData.get("supplierId") ?? "");
@@ -180,6 +183,7 @@ export async function recordPaymentAction(
 
 export async function voidPaymentAction(formData: FormData): Promise<void> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
   const supplierId = String(formData.get("supplierId") ?? "");
@@ -220,6 +224,7 @@ export async function voidPaymentAction(formData: FormData): Promise<void> {
 
 export async function toggleSupplierArchiveAction(formData: FormData): Promise<void> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
   const supplier = await prisma.supplier.findFirst({

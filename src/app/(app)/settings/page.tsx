@@ -15,6 +15,7 @@ import {
   ThemeForm,
   WorkspaceForm,
   WorkspaceCreateForm,
+  WorkspaceDeleteForm,
 } from "./forms";
 
 export const metadata = { title: "Settings" };
@@ -32,7 +33,7 @@ const TABS = [
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; error?: string }>;
 }) {
   const session = await requireSession();
   const tenantId = session.tenant.id;
@@ -72,6 +73,13 @@ export default async function SettingsPage({
           </Link>
         }
       />
+
+      {sp.error === "workspace-locked" ? (
+        <Alert tone="warn" className="mb-4">
+          That workspace is locked because it is above your plan&apos;s limit. Upgrade or delete a
+          workspace to use it again.
+        </Alert>
+      ) : null}
 
       <nav className="mb-4 flex flex-wrap gap-1 border-b border-line pb-2">
         {TABS.filter((t) => (t.id === "danger" ? session.membership.role === "owner" : true)).map(
@@ -150,32 +158,48 @@ export default async function SettingsPage({
         <Card>
           <CardHeader
             title="Workspaces"
-            subtitle={`${planLabel(accountPlan)} plan · ${ownedCount} of ${limit} used${extra > 0 ? ` (${extra} purchased)` : ""}.`}
+            subtitle={`${planLabel(accountPlan)} plan · ${ownedCount} of ${limit} used${extra > 0 ? ` (${extra} purchased)` : ""}${session.lockedTenantIds.length > 0 ? ` · ${session.lockedTenantIds.length} locked` : ""}.`}
           />
           <CardBody className="space-y-4 pt-3">
             <div className="space-y-2">
-              {memberships.map((m) => (
-                <div
-                  key={m.tenantId}
-                  className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm"
-                >
-                  <div>
-                    <p className="font-medium text-ink">{m.tenant.name}</p>
-                    <p className="text-[10px] text-faint">
-                      {m.role}
-                      {m.tenantId === session.tenant.id ? " · active" : ""}
-                    </p>
+              {memberships.map((m) => {
+                const locked = session.lockedTenantIds.includes(m.tenantId);
+                return (
+                  <div
+                    key={m.tenantId}
+                    className="rounded-lg border border-line px-3 py-2 text-sm"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-ink">{m.tenant.name}</p>
+                        <p className="text-[10px] text-faint">
+                          {m.role}
+                          {m.tenantId === session.tenant.id ? " · active" : ""}
+                          {locked ? " · locked" : ""}
+                        </p>
+                      </div>
+                      {locked ? (
+                        <Link
+                          href="/settings/billing"
+                          className="shrink-0 text-[11px] text-warn hover:underline"
+                        >
+                          Upgrade to unlock
+                        </Link>
+                      ) : m.tenantId !== session.tenant.id ? (
+                        <form action={switchWorkspaceAction}>
+                          <input type="hidden" name="tenantId" value={m.tenantId} />
+                          <button type="submit" className="text-xs text-accent hover:underline">
+                            Switch
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
+                    {m.role === "owner" && ownedCount > 1 ? (
+                      <WorkspaceDeleteForm tenantId={m.tenantId} />
+                    ) : null}
                   </div>
-                  {m.tenantId !== session.tenant.id ? (
-                    <form action={switchWorkspaceAction}>
-                      <input type="hidden" name="tenantId" value={m.tenantId} />
-                      <button type="submit" className="text-xs text-accent hover:underline">
-                        Switch
-                      </button>
-                    </form>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {canCreate ? (

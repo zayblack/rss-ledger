@@ -133,6 +133,11 @@ password once. Sign in and change it in Settings → Security.
   slots add on top. Upgrading or expiring applies to the whole account.
 - Invited collaborators (manager/seller) keep the higher of their own plan and the
   workspace owner's plan, so joining a premium workspace never downgrades them.
+- Owned workspaces beyond the account limit are locked (the oldest stay usable);
+  owners can delete extras from Settings → Workspaces to get back under the limit.
+- A lapsed paid subscription keeps its tier but makes the account read-only: data
+  stays viewable, changes are blocked until renewal, and billing/auth still work.
+  The free basic tier never locks.
 
 ## Productization notes
 

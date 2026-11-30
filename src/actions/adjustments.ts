@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
-import { requireManager } from "@/lib/auth";
+import { assertWritable, requireManager } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, toNumber } from "@/lib/money";
 import { parseDateInput } from "@/lib/format";
@@ -36,6 +36,7 @@ export async function recordAdjustmentAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const resourceId = String(formData.get("resourceId") ?? "");

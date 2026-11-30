@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { assertWritable, requireSession } from "@/lib/auth";
 import { canCreateWorkspace } from "@/lib/entitlements";
 import { logAudit } from "@/lib/audit";
 
@@ -13,6 +13,9 @@ export async function switchWorkspaceAction(formData: FormData): Promise<void> {
   const session = await requireSession();
   const tenantId = String(formData.get("tenantId") ?? "");
   if (!tenantId) redirect("/dashboard");
+  if (session.lockedTenantIds.includes(tenantId)) {
+    redirect("/settings?tab=workspaces&error=workspace-locked");
+  }
 
   const membership = await prisma.membership.findFirst({
     where: { userId: session.user.id, tenantId },
@@ -33,6 +36,7 @@ export async function createWorkspaceAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireSession();
+  assertWritable(session);
   const userId = session.user.id;
   const name = String(formData.get("name") ?? "").trim();
   const currency = String(formData.get("currency") ?? "Credits").trim() || "Credits";
@@ -81,4 +85,56 @@ export async function createWorkspaceAction(
 
   revalidatePath("/", "layout");
   return { success: `Created workspace "${name}".` };
+}
+
+export async function deleteWorkspaceAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireSession();
+  assertWritable(session);
+  const tenantId = String(formData.get("tenantId") ?? "");
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {
+    return { error: "Type DELETE to confirm." };
+  }
+
+  const userId = session.user.id;
+  const owned = await prisma.membership.count({ where: { userId, role: "owner" } });
+  const target = await prisma.membership.findFirst({
+    where: { userId, tenantId, role: "owner" },
+  });
+  if (!target) return { error: "You don't own that workspace." };
+  if (owned <= 1) return { error: "You cannot delete your last workspace." };
+
+  const survivors = await prisma.membership.findMany({
+    where: { userId, role: "owner", tenantId: { not: tenantId } },
+    orderBy: { createdAt: "asc" },
+    select: { tenantId: true },
+  });
+  const nextTenantId = survivors[0]?.tenantId ?? null;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.session.updateMany({
+      where: { activeTenantId: tenantId },
+      data: { activeTenantId: nextTenantId },
+    });
+    await tx.billingEvent.updateMany({
+      where: { tenantId },
+      data: { tenantId: null },
+    });
+    if (nextTenantId) {
+      await logAudit(tx, {
+        tenantId: nextTenantId,
+        userId,
+        action: "workspace.deleted",
+        entity: "tenant",
+        entityId: tenantId,
+        detail: `Deleted workspace ${tenantId}.`,
+      });
+    }
+    await tx.tenant.delete({ where: { id: tenantId } });
+  });
+
+  revalidatePath("/", "layout");
+  return { success: "Workspace deleted." };
 }

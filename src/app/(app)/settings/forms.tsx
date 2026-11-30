@@ -13,7 +13,7 @@ import {
 import { THEMES, themeTierOk } from "@/lib/themes";
 import { TEMPLATES, templatesForPlan } from "@/lib/templates";
 import { applyTemplateAction, importBackupAction, resetWorkspaceAction } from "@/actions/settings";
-import { createWorkspaceAction } from "@/actions/workspaces";
+import { createWorkspaceAction, deleteWorkspaceAction } from "@/actions/workspaces";
 import {
   Alert,
   Button,
@@ -174,9 +174,32 @@ export function WorkspaceCreateForm() {
         <Input name="currency" defaultValue="Credits" />
       </Field>
       <Button type="submit" variant="primary" className="w-full" disabled={pending}>
-        {pending ? "Creating…" : "Create workspace"}
+        {pending ? "Creating…" : "Create Workspace"}
       </Button>
     </form>
+  );
+}
+
+export function WorkspaceDeleteForm({ tenantId }: { tenantId: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    deleteWorkspaceAction,
+    {},
+  );
+  return (
+    <details className="mt-2">
+      <summary className="cursor-pointer text-[11px] text-danger hover:underline">
+        Delete workspace
+      </summary>
+      <form action={action} className="mt-2 space-y-2">
+        {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
+        {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+        <input type="hidden" name="tenantId" value={tenantId} />
+        <Input name="confirm" placeholder="Type DELETE" required />
+        <Button type="submit" variant="danger" size="sm" disabled={pending}>
+          {pending ? "Deleting…" : "Delete Workspace"}
+        </Button>
+      </form>
+    </details>
   );
 }
 

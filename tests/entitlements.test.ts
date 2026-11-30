@@ -5,11 +5,13 @@ import {
   canUse,
   entitlementsFor,
   higherPlan,
+  isReadOnly,
   nextPlan,
   planLabel,
   PLAN_FEATURES,
   PLAN_LIMITS,
   WORKSPACE_LIMITS,
+  workspaceAccess,
   workspaceLimit,
 } from "../src/lib/entitlements";
 
@@ -64,5 +66,33 @@ describe("entitlements", () => {
     expect(activePlan("mid", past)).toBe("basic");
     expect(activePlan("premium", future)).toBe("premium");
     expect(activePlan("basic", past)).toBe("basic");
+  });
+
+  it("locks only owned workspaces beyond the account limit", () => {
+    const membership = (tenantId: string, createdAt: number, role = "owner") => ({
+      tenantId,
+      role,
+      createdAt: new Date(createdAt),
+    });
+    const rows = [
+      membership("a", 1),
+      membership("b", 2),
+      membership("c", 3),
+      membership("collab", 4, "manager"),
+    ];
+    expect(workspaceAccess(rows, "basic", 0).lockedTenantIds).toEqual(["b", "c"]);
+    expect(workspaceAccess(rows, "mid", 0).lockedTenantIds).toEqual([]);
+    expect(workspaceAccess(rows, "basic", 2).lockedTenantIds).toEqual([]);
+    expect(workspaceAccess(rows, "basic", 0).allowedTenantIds).toEqual(["a"]);
+  });
+
+  it("lapsed paid plans are read-only, basic never is", () => {
+    const past = new Date(Date.now() - 60_000);
+    const future = new Date(Date.now() + 60_000);
+    expect(isReadOnly("mid", "active", past)).toBe(true);
+    expect(isReadOnly("premium", "past_due", future)).toBe(true);
+    expect(isReadOnly("premium", "canceled", future)).toBe(true);
+    expect(isReadOnly("premium", "active", future)).toBe(false);
+    expect(isReadOnly("basic", "past_due", past)).toBe(false);
   });
 });

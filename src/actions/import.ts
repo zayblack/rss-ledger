@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireManager } from "@/lib/auth";
+import { assertWritable, requireManager } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput } from "@/lib/money";
 import { requireLimit, EntitlementError } from "@/lib/entitlements";
@@ -14,6 +14,7 @@ export async function importResourcesAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const csv = String(formData.get("csv") ?? "").trim();

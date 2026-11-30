@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { assertWritable, requireSession } from "@/lib/auth";
 
 export async function markNotificationReadAction(formData: FormData): Promise<void> {
   const session = await requireSession();
+  assertWritable(session);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   await prisma.notification.updateMany({
@@ -22,6 +23,7 @@ export async function markNotificationReadAction(formData: FormData): Promise<vo
 
 export async function markAllNotificationsReadAction(): Promise<void> {
   const session = await requireSession();
+  assertWritable(session);
   await prisma.notification.updateMany({
     where: {
       tenantId: session.tenant.id,

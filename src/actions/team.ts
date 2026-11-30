@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireOwner } from "@/lib/auth";
+import { assertWritable, requireOwner } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 
 export type InviteState = {
@@ -21,6 +21,7 @@ export async function createInviteAction(
   formData: FormData,
 ): Promise<InviteState> {
   const session = await requireOwner();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -78,6 +79,7 @@ export async function createInviteAction(
 
 export async function revokeInviteAction(formData: FormData): Promise<void> {
   const session = await requireOwner();
+  assertWritable(session);
   const id = String(formData.get("id") ?? "");
 
   await prisma.invite.updateMany({

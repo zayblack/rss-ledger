@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { hashPassword, requireSession, requireManager, requireOwner, verifyPassword } from "@/lib/auth";
+import { assertWritable,hashPassword, requireSession, requireManager, requireOwner, verifyPassword } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseAmountInput, parsePercentInput } from "@/lib/money";
 import { themeTierOk } from "@/lib/themes";
@@ -17,6 +17,7 @@ export async function updateWorkspaceAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireOwner();
+  assertWritable(session);
   const name = String(formData.get("name") ?? "").trim();
   const currency = String(formData.get("currency") ?? "").trim();
   const numberFormatRaw = String(formData.get("numberFormat") ?? "").trim();
@@ -97,6 +98,7 @@ export async function updateResourceAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const id = String(formData.get("id") ?? "");
 
@@ -152,6 +154,7 @@ export async function saveLevelsAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const raw = String(formData.get("rows") ?? "");
 
@@ -231,6 +234,7 @@ export async function updateThemeAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const theme = String(formData.get("theme") ?? "").trim();
   const customAccent = String(formData.get("customAccent") ?? "").trim() || null;
@@ -274,6 +278,7 @@ export async function applyTemplateAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const templateId = String(formData.get("templateId") ?? "").trim();
@@ -350,6 +355,7 @@ export async function resetWorkspaceAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireOwner();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const confirm = String(formData.get("confirm") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -409,6 +415,7 @@ export async function importBackupAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireOwner();
+  assertWritable(session);
   const tenantId = session.tenant.id;
   const confirm = String(formData.get("confirm") ?? "").trim();
   const file = formData.get("file");
@@ -463,6 +470,7 @@ export async function importBackupAction(
 
 export async function loadDemoDataAction(): Promise<void> {
   const session = await requireManager();
+  assertWritable(session);
   const tenantId = session.tenant.id;
 
   const supplierCount = await prisma.supplier.count({ where: { tenantId } });

@@ -4,7 +4,14 @@ import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
-import { activePlan, higherPlan, type Plan } from "./entitlements";
+import {
+  activePlan,
+  entitlementsFor,
+  higherPlan,
+  isReadOnly,
+  workspaceAccess,
+  type Plan,
+} from "./entitlements";
 
 export const SESSION_COOKIE = "rl_session";
 const SESSION_DAYS = 30;
@@ -15,6 +22,10 @@ export type SessionContext = {
   plan: Plan;
   /** The user's own account tier — governs workspace creation and billing. */
   accountPlan: Plan;
+  /** True when a paid subscription has lapsed: data is readable but not writable. */
+  readOnly: boolean;
+  /** Owned workspaces beyond the account limit; they cannot be activated. */
+  lockedTenantIds: string[];
   tenant: { id: string; name: string; currency: string; theme: string; themeAccent: string | null; numberFormat: string; perSalePayments: boolean };
   membership: { id: string; role: string };
   sessionId: string;
@@ -86,26 +97,23 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
   // Resolve the active workspace for this session.
   const memberships = session.user.memberships;
   if (memberships.length === 0) return null;
-  const activeId = session.activeTenantId;
-  const membership =
-    (activeId ? memberships.find((m) => m.tenantId === activeId) : null) ?? memberships[0];
 
-  // Enforce subscription expiry once, at the account level.
   const rawPlan = session.user.plan;
   const expiresAt = session.user.subscriptionExpiresAt;
-  if (rawPlan !== "basic" && expiresAt && expiresAt.getTime() < Date.now()) {
-    await prisma.user
-      .updateMany({
-        where: {
-          id: session.user.id,
-          subscriptionExpiresAt: { lt: new Date() },
-          plan: { not: "basic" },
-        },
-        data: { plan: "basic", subscriptionStatus: "expired" },
-      })
-      .catch(() => undefined);
+  // A lapsed paid plan keeps its tier but becomes read-only until renewal.
+  const accountPlan = entitlementsFor(rawPlan).plan;
+  const readOnly = isReadOnly(rawPlan, session.user.subscriptionStatus, expiresAt);
+  const access = workspaceAccess(memberships, accountPlan, session.user.extraWorkspaces);
+
+  const activeId = session.activeTenantId;
+  let membership =
+    (activeId ? memberships.find((m) => m.tenantId === activeId) : null) ?? memberships[0];
+  if (access.lockedTenantIds.includes(membership.tenantId)) {
+    membership =
+      memberships.find(
+        (m) => m.role === "owner" && access.allowedTenantIds.includes(m.tenantId),
+      ) ?? membership;
   }
-  const accountPlan = activePlan(rawPlan, expiresAt);
 
   // A collaborator in someone else's workspace keeps that workspace's tier.
   // Their own workspaces always resolve to their own account plan.
@@ -128,6 +136,8 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
     },
     plan,
     accountPlan,
+    readOnly,
+    lockedTenantIds: access.lockedTenantIds,
     tenant: {
       id: membership.tenant.id,
       name: membership.tenant.name,
@@ -160,4 +170,9 @@ export async function requireManager(): Promise<SessionContext> {
     redirect("/dashboard");
   }
   return session;
+}
+
+/** Call at the start of every mutation: lapsed subscriptions are read-only. */
+export function assertWritable(session: SessionContext): void {
+  if (session.readOnly) redirect("/settings/billing?error=read-only");
 }
